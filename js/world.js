@@ -92,7 +92,7 @@
   }
   function drawFarmLanterns(ctx,w,h,t) {
     const F=G.Farm;if(!F||!F.toScreen||!F.cam)return;
-    const tiles=[[5,9],[5,12],[5,5],[12,3],[16,9],[13,16],[15,14]],z=F.cam.zoom;
+    const tiles=[],z=F.cam.zoom;
     tiles.forEach(([i,j],index)=>{
       const wx=((i-4)-(j-4))*32,wy=((i-4)+(j-4))*16,p=F.toScreen(wx,wy);
       if(p.x < -40||p.x>w+40||p.y < -55||p.y>h+45)return;

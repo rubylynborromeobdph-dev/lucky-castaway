@@ -47,7 +47,9 @@
     Cafe.t += dt;
     // chef walking
     const c = Cafe.chef;
-    if (Math.abs(c.tx - c.x) > 2) { const d = Math.sign(c.tx - c.x); c.x += d * Math.min(Math.abs(c.tx - c.x), 260 * dt); c.walk += dt * 2.5; c.look = d; } else c.walk = 0;
+    if (!c.init) { c.x=c.tx=L.stoves[0].x; c.y=c.ty=L.chefY+34; c.init=true; }
+    const dx=c.tx-c.x,dy=c.ty-c.y,dist=Math.hypot(dx,dy);
+    if(dist>2){const step=Math.min(dist,260*dt);c.x+=dx/dist*step;c.y+=dy/dist*step;c.walk+=dt*2.5;if(Math.abs(dx)>1)c.look=dx>=0?1:-1;}else{c.walk=0;c.x=c.tx;c.y=c.ty;}
 
     // spawn customers
     // Sanitize legacy or interrupted-session values so a bad timer can never
@@ -206,6 +208,29 @@
       G.drawEmoji(ctx,'🪴',x,L.wallY-10,32);
       G.drawEmoji(ctx,'🏮',x+25,L.wallY-42+Math.sin(t*2+x)*2,18);
     }
+    // Stainless wash-up station and a cheerful self-service vending machine.
+    // These sit against the back garden rail, clear of the cooking line.
+    const sinkX=L.portrait?104:535, sinkY=L.portrait?128:112;
+    ctx.save();
+    ctx.fillStyle='rgba(45,35,24,.2)';ctx.beginPath();ctx.ellipse(sinkX,sinkY+27,47,9,0,0,Math.PI*2);ctx.fill();
+    const sinkMetal=ctx.createLinearGradient(sinkX-38,sinkY-22,sinkX+38,sinkY+22);sinkMetal.addColorStop(0,'#f5f6ed');sinkMetal.addColorStop(.5,'#aab9b7');sinkMetal.addColorStop(1,'#6c8584');
+    ctx.fillStyle=sinkMetal;G.rr(ctx,sinkX-40,sinkY-25,80,48,7);ctx.fill();
+    ctx.fillStyle='#607d7b';G.rr(ctx,sinkX-28,sinkY-17,56,27,9);ctx.fill();
+    const water=ctx.createLinearGradient(0,sinkY-16,0,sinkY+8);water.addColorStop(0,'#b8f2e9');water.addColorStop(1,'#3ca9b2');ctx.fillStyle=water;G.rr(ctx,sinkX-23,sinkY-13,46,19,7);ctx.fill();
+    ctx.strokeStyle='#dce9e5';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sinkX-8,sinkY-23);ctx.lineTo(sinkX-8,sinkY-34);ctx.quadraticCurveTo(sinkX-8,sinkY-41,sinkX+2,sinkY-41);ctx.lineTo(sinkX+13,sinkY-41);ctx.stroke();
+    ctx.strokeStyle='rgba(175,245,239,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sinkX+13,sinkY-40);ctx.lineTo(sinkX+13,sinkY-29);ctx.stroke();
+    ctx.fillStyle='#f8faf8';ctx.font='700 9px system-ui';ctx.textAlign='center';ctx.fillText('WASH',sinkX,sinkY+38);
+    // compact pastel vending machine with a glass display and illuminated buttons
+    const vmX=L.portrait?382:850,vmY=L.portrait?120:112;
+    ctx.fillStyle='rgba(35,35,30,.2)';ctx.beginPath();ctx.ellipse(vmX,vmY+53,31,8,0,0,Math.PI*2);ctx.fill();
+    const vm=ctx.createLinearGradient(vmX-27,vmY-50,vmX+27,vmY+48);vm.addColorStop(0,'#fff0dc');vm.addColorStop(.55,'#f7b6a8');vm.addColorStop(1,'#df7e83');
+    ctx.fillStyle=vm;G.rr(ctx,vmX-27,vmY-50,54,100,8);ctx.fill();
+    ctx.fillStyle='#315b66';G.rr(ctx,vmX-20,vmY-42,40,58,5);ctx.fill();
+    for(let n=0;n<4;n++){const yy=vmY-34+n*13;ctx.fillStyle=['#f5d98d','#f8a8a0','#a8d9c5','#f3c2d9'][n];G.rr(ctx,vmX-15,yy,30,9,3);ctx.fill();}
+    ctx.fillStyle='#fff5e9';G.rr(ctx,vmX-18,vmY+21,36,12,4);ctx.fill();
+    ctx.fillStyle='#536c70';ctx.beginPath();ctx.arc(vmX+15,vmY+27,2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='800 8px system-ui';ctx.textAlign='center';ctx.fillText('DRINKS',vmX,vmY+44);
+    ctx.restore();
     // open pergola beams, no solid roof or enclosing walls
     ctx.strokeStyle='#80502d';ctx.lineWidth=12;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(18,L.wallY+8);ctx.lineTo(18,18);ctx.moveTo(L.W-18,L.wallY+8);ctx.lineTo(L.W-18,18);ctx.moveTo(18,18);ctx.lineTo(L.W-18,18);ctx.stroke();
@@ -325,18 +350,29 @@
     }
     Cafe.steam.forEach((p) => G.drawEmoji(ctx, '💨', p.x + Math.sin(p.t * 5) * 6, p.y - p.t * 40, 16 + p.t * 10, { alpha: 1 - p.t / 1.4 }));
 
+    // A real prep board makes the chopping action readable at a glance.
+    if(Cafe.chef.action==='chop'&&!Cafe.chef.walk){
+      const prepX=Cafe.chef.x+30*Cafe.chef.look,prepY=(Cafe.chef.y==null?L.chefY+34:Cafe.chef.y)-18;
+      ctx.save();ctx.fillStyle='rgba(47,30,18,.22)';ctx.beginPath();ctx.ellipse(prepX,prepY+10,24,6,0,0,Math.PI*2);ctx.fill();
+      const board=ctx.createLinearGradient(prepX-18,prepY-8,prepX+18,prepY+8);board.addColorStop(0,'#e6bd82');board.addColorStop(1,'#98603a');ctx.fillStyle=board;G.rr(ctx,prepX-20,prepY-8,40,17,4);ctx.fill();
+      ctx.strokeStyle='rgba(255,238,201,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(prepX-14,prepY-4);ctx.lineTo(prepX+13,prepY-4);ctx.stroke();
+      const chop=Math.abs(Math.sin(t*14))*3;
+      ['#e85c4f','#78ae54','#f2c34e'].forEach((col,n)=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(prepX-8+n*8,prepY-1+chop*(n%2),3.2,2.5,0,0,Math.PI*2);ctx.fill();});
+      ctx.strokeStyle='#dce4e8';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(prepX+7,prepY-14+chop);ctx.lineTo(prepX+13,prepY-4+chop);ctx.stroke();ctx.restore();
+    }
     // chef (player)
     const c = Cafe.chef;
     if (!c.init) { c.x = c.tx = L.stoves[0].x; c.init = true; }
     const chopping = c.action === 'chop';
     const work = Math.sin(t * (chopping ? 14 : 8)) * (chopping ? .42 : .2);
-    G.drawPerson(ctx, c.x, L.chefY + 34, 0.85, G.playerLook({ chefHat: true, apron: true, walk: c.walk, look: c.look, t,
+    const chefBaseY=c.y==null?L.chefY+34:c.y;
+    G.drawPerson(ctx, c.x, chefBaseY, 0.85, G.playerLook({ chefHat: true, apron: true, walk: c.walk, look: c.look, t,
       armL: c.walk ? null : chopping ? 1.05 + Math.max(0, work) : 1.4 + work,
       armR: c.walk ? null : chopping ? 1.8 - Math.max(0, work) : 1.4 - work }));
     // The chef switches between a chopping knife and a wooden spoon.
     if (!c.walk) {
       const swing = Math.sin(t * (chopping ? 14 : 8)) * (chopping ? 3.2 : 2.5);
-      const handX = c.x + 12 * c.look, handY = L.chefY + 2;
+      const handX = c.x + 12 * c.look, handY = chefBaseY - 32;
       ctx.save(); ctx.translate(handX, handY); ctx.rotate(chopping ? -.2 + swing * .018 : .45 + swing * .025);
       ctx.strokeStyle = chopping ? '#cbd5e1' : '#8b5a2b'; ctx.lineWidth = chopping ? 2 : 2.5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(chopping ? 4 : 1, chopping ? -15 : -19); ctx.stroke();
@@ -455,6 +491,22 @@
   }
 
   // ---------- input ----------
+  Cafe.pointerDown = (sx,sy) => {
+    if(!G.state||!G.state.cafe.built)return false;
+    const L=layout(),p=toStage(sx,sy),c=Cafe.chef;
+    if(!c.init){c.x=c.tx=L.stoves[0].x;c.y=c.ty=L.chefY+34;c.init=true;}
+    const baseY=c.y==null?L.chefY+34:c.y;
+    if(Math.abs(p.x-c.x)<34&&p.y>baseY-112&&p.y<baseY+12){Cafe.dragging=true;Cafe.chef.action='idle';Cafe.chef.tx=Cafe.chef.x;Cafe.chef.ty=baseY;return true;}
+    return false;
+  };
+  Cafe.pointerMove = (sx,sy) => {
+    if(!Cafe.dragging)return false;
+    const L=layout(),p=toStage(sx,sy),c=Cafe.chef;
+    c.tx=G.clamp(p.x,34,L.W-34);c.ty=G.clamp(p.y,L.chefY-20,L.chefY+116);
+    return true;
+  };
+  Cafe.pointerUp = () => { if(!Cafe.dragging)return false;Cafe.dragging=false;G.ui.toast('Chef moved! 👩‍🍳');return true; };
+
   Cafe.onTap = (sx, sy) => {
     const s = G.state, L = layout();
     const p = toStage(sx, sy), now = G.now();

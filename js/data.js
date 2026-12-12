@@ -5,7 +5,7 @@
   const D = (G.DATA = {});
 
   // XP needed to go from `level` to `level+1`
-  D.xpFor = (level) => Math.floor(20 * Math.pow(level, 1.6));
+  D.xpFor = (level) => Math.floor(16 * Math.pow(level, 1.45));
 
   // Tabs/areas and the level they unlock at
   D.areas = {
@@ -55,7 +55,7 @@
   D.producers = [
     { id: 'coop', name: 'Chicken Coop', icon: '🐔', product: 'egg', level: 2, cost: 100, feed: { wheat: 2 }, time: 60, yield: 2, xp: 3, wall: '#f5d0a9', roof: '#dc2626', tile: [16, 9] },
     { id: 'mangoTree', name: 'Mango Tree', icon: '🥭', product: 'mango', level: 2, cost: 180, feed: {}, time: 120, yield: 3, xp: 4, type: 'fruitTree', tile: [17, 13] },
-    { id: 'dock', name: 'Fishing Dock', icon: '🎣', product: 'fish', level: 3, cost: 200, feed: {}, time: 90, yield: 2, xp: 4, wall: '#a16207', roof: '#0ea5e9', tile: [0, 18] },
+    { id: 'dock', name: 'Fishing Dock', icon: '🎣', product: 'fish', level: 3, cost: 160, feed: {}, time: 60, yield: 3, xp: 8, wall: '#a16207', roof: '#0ea5e9', tile: [0, 18] },
     { id: 'barn', name: 'Cow Barn', icon: '🐄', product: 'milk', level: 4, cost: 300, feed: { corn: 1 }, time: 120, yield: 2, xp: 5, wall: '#fef3c7', roof: '#b91c1c', tile: [2, 2] },
     { id: 'guavaTree', name: 'Guava Tree', icon: '🍈', product: 'guava', level: 5, cost: 420, feed: {}, time: 180, yield: 3, xp: 6, type: 'fruitTree', tile: [11, 18] },
     { id: 'hive', name: 'Bee Hive', icon: '🐝', product: 'honey', level: 6, cost: 500, feed: { strawberry: 1 }, time: 180, yield: 2, xp: 6, wall: '#fbbf24', roof: '#92400e', tile: [7, 18] },
@@ -193,9 +193,9 @@
   // ---------- QUESTS ----------
   // goal types: harvest / collect / cook / serve / feed / buyFish / buy / level / fishcoins / sell
   D.quests = [
-    { id: 'q1', giver: 'chief', level: 1, title: 'A Fresh Start', text: 'The old farm is overgrown, but the soil is good! Tap an empty plot to plant Wheat, then tap it again when it\'s ready.', goals: [{ t: 'harvest', id: 'wheat', n: 6 }], reward: { coins: 30, xp: 10 } },
-    { id: 'q2', giver: 'chief', level: 1, title: 'Root of the Problem', text: 'Carrots grow well in our sandy soil. Plant some!', goals: [{ t: 'harvest', id: 'carrot', n: 6 }], reward: { coins: 40, xp: 15 } },
-    { id: 'q3', giver: 'kiko', level: 1, title: 'More Land!', text: 'There\'s bushes everywhere! Tap a bushy plot to clear it for farming.', goals: [{ t: 'buy', id: 'plot', n: 1 }], reward: { coins: 50, xp: 10, gems: 2 } },
+    { id: 'q1', giver: 'chief', level: 1, title: 'A Fresh Start', text: 'The old farm is overgrown, but the soil is good! Tap an empty plot to plant Wheat, then tap it again when it\'s ready.', goals: [{ t: 'harvest', id: 'wheat', n: 6 }], reward: { coins: 50, xp: 18 } },
+    { id: 'q2', giver: 'chief', level: 1, title: 'Root of the Problem', text: 'Carrots grow well in our sandy soil. Plant some!', goals: [{ t: 'harvest', id: 'carrot', n: 6 }], reward: { coins: 65, xp: 22 } },
+    { id: 'q3', giver: 'kiko', level: 1, title: 'More Land!', text: 'There\'s bushes everywhere! Tap a bushy plot to clear it for farming.', goals: [{ t: 'buy', id: 'plot', n: 1 }], reward: { coins: 75, xp: 20, gems: 2 } },
     { id: 'q4', giver: 'lola', level: 2, title: 'The Beach Café', text: 'My old café has been closed since the last storm. Help me fix it up? Open the Café tab!', goals: [{ t: 'buy', id: 'cafe', n: 1 }], reward: { coins: 60, xp: 15 } },
     { id: 'q5', giver: 'lola', level: 2, title: 'Fresh Bread', text: 'Every café needs bread! Tap a stove and bake some.', goals: [{ t: 'cook', id: 'bread', n: 2 }], reward: { coins: 50, xp: 15 } },
     { id: 'q6', giver: 'lola', level: 2, title: 'First Customers', text: 'Villagers are hungry! Tap a customer to serve them food from the counter.', goals: [{ t: 'serve', n: 5 }], reward: { coins: 80, xp: 20, gems: 3 } },
@@ -234,7 +234,11 @@
     (lv) => { const c=G.choice(D.crops.filter(x=>x.level<=lv)); const n=4+Math.min(8,Math.floor(lv/2)); return {title:`Market Stall: ${c.name}`,text:`The village market needs a fresh basket of ${c.name.toLowerCase()}. I'll pay a fair delivery bonus!`,goals:[{t:'sell',id:c.id,n}],reward:{coins:Math.round(n*c.sell*1.9+24+lv*9),xp:12+lv*4}}; },
     (lv) => ({title:'Watering Round',text:'The island sun is fierce today. Give growing crops a little water and help them along!',goals:[{t:'water',n:Math.max(3,Math.min(8,lv+2))}],reward:{coins:55+lv*18,xp:12+lv*3}}),
     (lv) => { const p=G.choice(D.producers.filter(x=>x.level<=lv)); return {title:`${p.name} Supply Run`,text:`The village needs ${p.name.toLowerCase()} goods. Collect a fresh batch for us!`,goals:[{t:'collect',id:p.product,n:Math.max(2,Math.min(6,lv))}],reward:{coins:65+lv*22,xp:14+lv*4}}; },
-    (lv) => (lv>=3?{title:'A Fisherman’s Favor',text:'Tomas needs fresh fish for his market stall. Bring in a few catches!',goals:[{t:'collect',id:'fish',n:3+Math.floor(lv/2)}],reward:{coins:95+lv*22,xp:16+lv*4}}:null)
+    (lv) => (lv>=3?{title:'A Fisherman’s Favor',text:'Tomas needs fresh fish for his market stall. Bring in a few catches!',goals:[{t:'collect',id:'fish',n:3+Math.floor(lv/2)}],reward:{coins:125+lv*25,xp:22+lv*5}}:null),
+    (lv) => ({title:'Quick Market Turnover',text:'The market is short on supplies. Sell a small basket of anything you have in storage.',goals:[{t:'sell',n:Math.max(3,Math.min(8,lv+3))}],reward:{coins:85+lv*24,xp:18+lv*4}}),
+    (lv) => ({title:'A Little Island Care',text:'Keep the garden healthy. Water a few growing crops and the harvest will thank you.',goals:[{t:'water',n:Math.max(2,Math.min(6,lv+1))}],reward:{coins:75+lv*20,xp:16+lv*4}}),
+    (lv) => (lv>=2?{title:'Happy Tables',text:'Lola has a little crowd waiting. Serve a few guests and keep the café lively!',goals:[{t:'serve',n:6+lv*2}],reward:{coins:90+lv*26,xp:20+lv*5}}:null),
+    (lv) => (lv>=3?{title:'Dockside Delivery',text:'Tomas is buying the island catch today. Bring fresh fish to the market.',goals:[{t:'collect',id:'fish',n:2+Math.min(8,lv)}],reward:{coins:110+lv*28,xp:22+lv*5}}:null)
   );
 
   // lookup helpers

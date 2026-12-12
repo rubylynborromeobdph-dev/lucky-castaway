@@ -24,6 +24,7 @@
       aqua: { built: false, cap: 0, fish: [], decor: [] },
       islandDecorations: [],
       islandLayout: { plots: {}, producers: {}, buildings: {}, palms: {} },
+      lagoonFishingReadyAt: 0,
       decorInventory: {},
       quests: { active: [], done: [], gen: 0 },
       stats: {},
@@ -53,6 +54,7 @@
       s.world.elapsed = Math.max(0, Number(s.world.elapsed) || 0);
       s.world.weather = ['clear','cloudy','rain','storm'].includes(s.world.weather) ? s.world.weather : 'clear';
       s.world.weatherTimer = Math.max(0, Math.min(240, Number(s.world.weatherTimer) || 135));
+      s.lagoonFishingReadyAt = Math.max(0, Number(s.lagoonFishingReadyAt) || 0);
       // Normalize café saves from older builds before the renderer or touch
       // handlers use them. Preserve valid recipes, stock and purchased upgrades.
       s.cafe = Object.assign({}, fresh.cafe, s.cafe || {});

@@ -228,7 +228,7 @@
     if (pointers.size < 2) pinch = null;
     if(p.edit&&G.Garden){if(!cancelled)G.Garden.pointerUp(e.clientX,e.clientY,p.maxTravel>6);return;}
     if(p.cafeDrag&&G.Cafe){G.Cafe.pointerUp(!cancelled&&p.maxTravel>18);return;}
-    if (!cancelled && !p.multi && p.maxTravel <= 6 && pointers.size === 0) tap(e.clientX, e.clientY);
+    if (!cancelled && !p.multi && !p.moved && p.maxTravel <= 18 && pointers.size === 0) tap(e.clientX, e.clientY);
     if (pinch === null) for (const q of pointers.values()) q.moved = true;
   };
   window.addEventListener('pointerup', (e) => finishPointer(e, false));

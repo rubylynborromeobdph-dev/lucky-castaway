@@ -234,7 +234,7 @@
     ctx.strokeStyle='rgba(175,245,239,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sinkX+13,sinkY-40);ctx.lineTo(sinkX+13,sinkY-29);ctx.stroke();
     ctx.fillStyle='#f8faf8';ctx.font='700 9px system-ui';ctx.textAlign='center';ctx.fillText('WASH',sinkX,sinkY+38);
     // compact pastel vending machine with a glass display and illuminated buttons
-    const vmX=L.portrait?382:850,vmY=150;
+    const vmX=L.portrait?382:850,vmY=L.portrait?210:260;
     ctx.fillStyle='rgba(35,35,30,.22)';ctx.beginPath();ctx.ellipse(vmX,vmY+55,32,9,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#8c6251';G.rr(ctx,vmX-22,vmY+47,44,7,2);ctx.fill();
     const vm=ctx.createLinearGradient(vmX-27,vmY-50,vmX+27,vmY+48);vm.addColorStop(0,'#fff0dc');vm.addColorStop(.55,'#f7b6a8');vm.addColorStop(1,'#df7e83');

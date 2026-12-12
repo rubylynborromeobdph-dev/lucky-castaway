@@ -3,6 +3,12 @@
   const G = window.G;
   const D = G.DATA;
   const TW = 64, TH = 32, N = 20, SHIFT = 4, ISLAND_CX = 9.5, ISLAND_CY = 9.5;
+  // Illustrated isometric world assets. Keep the canvas fallback while images load.
+  const cafeArt = new Image();
+  cafeArt.src = 'assets/isometric-open-cafe.svg';
+  const gardenBedArt = new Image();
+  gardenBedArt.src = 'assets/isometric-garden-bed.svg';
+
   const iso = (i, j) => ({ x: ((i - SHIFT - (j - SHIFT)) * TW) / 2, y: ((i - SHIFT + j - SHIFT) * TH) / 2 });
   const islandRadius = (level) => Math.min(14.2, 13.2 + Math.min(0.4, Math.floor(Math.max(0, level - 1) / 3) * 0.1) + ((G.state && G.state.islandExpansions) || 0) * 0.2);
   const insideIsland = (i, j, level) => Math.hypot(i - ISLAND_CX, j - ISLAND_CY) <= islandRadius(level);
@@ -846,22 +852,20 @@
       if (idx === next) label(ctx, expansionLocked ? '🔒 New Land' : `🪓 ${D.plotCost(next)}`, p.x, p.y - 30 * z, z);
       return;
     }
-    // Every owned plot gets a distinct, softly raised soil bed. Empty beds
-    // remain visible instead of disappearing into the grass.
-    const bedW = 22 * z, bedH = 11 * z;
+    // Individually framed raised beds in the illustrated isometric garden style.
     ctx.save();
-    ctx.fillStyle = 'rgba(48,35,20,.20)';
-    ctx.beginPath(); ctx.ellipse(p.x, p.y + 5 * z, bedW * 1.12, bedH * 1.05, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = plot.crop ? '#795238' : '#a9784d';
-    ctx.beginPath(); ctx.moveTo(p.x, p.y - bedH); ctx.lineTo(p.x + bedW, p.y); ctx.lineTo(p.x, p.y + bedH); ctx.lineTo(p.x - bedW, p.y); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = plot.crop ? 'rgba(230,190,133,.8)' : 'rgba(255,231,177,.95)';
-    ctx.lineWidth = Math.max(1, 1.5 * z); ctx.stroke();
-    // Fine furrows make the bed read as cultivated soil at a glance.
-    ctx.strokeStyle = plot.crop ? 'rgba(48,31,20,.35)' : 'rgba(104,66,37,.38)';
-    ctx.lineWidth = Math.max(.7, z);
-    for (let furrow = -1; furrow <= 1; furrow++) {
-      ctx.beginPath(); ctx.moveTo(p.x - 11 * z, p.y + furrow * 3 * z);
-      ctx.quadraticCurveTo(p.x, p.y + (furrow * 3 - 2) * z, p.x + 11 * z, p.y + furrow * 3 * z); ctx.stroke();
+    if (gardenBedArt.complete && gardenBedArt.naturalWidth) {
+      ctx.drawImage(gardenBedArt, p.x - 25 * z, p.y - 14 * z, 50 * z, 28 * z);
+    } else {
+      const bedW = 22 * z, bedH = 11 * z;
+      ctx.fillStyle = 'rgba(48,35,20,.20)';
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 5 * z, bedW * 1.12, bedH * 1.05, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = plot.crop ? '#795238' : '#a9784d';
+      ctx.beginPath(); ctx.moveTo(p.x, p.y - bedH); ctx.lineTo(p.x + bedW, p.y); ctx.lineTo(p.x, p.y + bedH); ctx.lineTo(p.x - bedW, p.y); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = plot.crop ? 'rgba(230,190,133,.8)' : 'rgba(255,231,177,.95)';
+      ctx.lineWidth = Math.max(1, 1.5 * z); ctx.stroke();
+      ctx.strokeStyle = 'rgba(104,66,37,.38)'; ctx.lineWidth = Math.max(.7, z);
+      for (let furrow = -1; furrow <= 1; furrow++) { ctx.beginPath(); ctx.moveTo(p.x - 11 * z, p.y + furrow * 3 * z); ctx.quadraticCurveTo(p.x, p.y + (furrow * 3 - 2) * z, p.x + 11 * z, p.y + furrow * 3 * z); ctx.stroke(); }
     }
     ctx.restore();
     if (!plot.crop) {
@@ -1261,7 +1265,7 @@
     ctx.fillStyle='#79502f';G.rr(ctx,24,83,27,5,2);ctx.fill();ctx.restore();
   }
 
-  function drawGardenRestaurant(ctx,p,z,t,alpha=1){
+  function drawGardenRestaurantFallback(ctx,p,z,t,alpha=1){
     ctx.save();ctx.globalAlpha*=alpha;ctx.translate(p.x,p.y);ctx.scale(1.34,1.28);ctx.translate(-p.x,-p.y);
     // Layered oval garden footprint with a soft shadow and a clean stone border.
     ctx.fillStyle='rgba(24,54,28,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+14*z,82*z,38*z,0,0,Math.PI*2);ctx.fill();
@@ -1299,6 +1303,17 @@
     // Small chalkboard menu.
     ctx.fillStyle='#4b392a';G.rr(ctx,p.x-17*z,p.y-48*z,34*z,17*z,2*z);ctx.fill();ctx.strokeStyle='#d6b77b';ctx.lineWidth=1*z;ctx.stroke();ctx.fillStyle='#fff2d1';ctx.font=`bold ${7*z}px system-ui`;ctx.textAlign='center';ctx.fillText('FRESH BAR',p.x,p.y-37*z);
     ctx.restore();return 78*z;
+  }
+
+  function drawGardenRestaurant(ctx,p,z,t,alpha=1){
+    ctx.save();ctx.globalAlpha*=alpha;
+    if(cafeArt.complete && cafeArt.naturalWidth){
+      ctx.drawImage(cafeArt,p.x-132*z,p.y-164*z,264*z,180*z);
+    }else{
+      drawGardenRestaurantFallback(ctx,p,z,t,1);
+    }
+    ctx.restore();
+    return 150*z;
   }
 
   function drawApiary(ctx,p,z,t,alpha=1){

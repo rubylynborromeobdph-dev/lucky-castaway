@@ -63,8 +63,38 @@
     drawItem(ctx,item,index,z,t){
       const def=D.islandDecor.find(x=>x.id===item.id);if(!def)return;
       const p=G.Farm.toScreen((item.i-item.j)*32,(item.i+item.j-8)*16);
-      ctx.save();ctx.fillStyle='rgba(30,48,29,.18)';ctx.beginPath();ctx.ellipse(p.x,p.y+4*z,13*z,5*z,0,0,Math.PI*2);ctx.fill();
-      G.drawEmoji(ctx,def.icon,p.x,p.y-8*z,def.size*z,{alpha:1});
+      ctx.save();ctx.fillStyle='rgba(30,48,29,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+4*z,def.id.includes('Tree')?22*z:15*z,def.id.includes('Tree')?8*z:5*z,0,0,Math.PI*2);ctx.fill();
+      const id=item.id, top=p.y-8*z;
+      if(id==='frangipaniTree'||id==='hibiscusTree'){
+        const tall=id==='hibiscusTree'?1.18:1, canopy=id==='hibiscusTree'?'#3e8750':'#4b9655';
+        ctx.save();ctx.translate(p.x,top);ctx.scale(z*tall,z*tall);
+        const trunk=ctx.createLinearGradient(-4,0,5,0);trunk.addColorStop(0,'#75452c');trunk.addColorStop(.5,'#b77a45');trunk.addColorStop(1,'#68402b');
+        ctx.fillStyle=trunk;ctx.beginPath();ctx.moveTo(-4,7);ctx.quadraticCurveTo(-1,-10,-2,-31);ctx.quadraticCurveTo(2,-37,5,-30);ctx.lineTo(5,7);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(255,220,165,.42)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-1,-4);ctx.quadraticCurveTo(2,-17,1,-29);ctx.stroke();
+        const blobs=[[-13,-34,15], [7,-39,17],[-3,-51,15],[-21,-45,11],[19,-29,12]];
+        blobs.forEach(([x,y,r],n)=>{const leaf=ctx.createRadialGradient(x-r*.35,y-r*.5,1,x,y,r*1.25);leaf.addColorStop(0,n%2?'#a6d47b':'#b5dc87');leaf.addColorStop(.55,canopy);leaf.addColorStop(1,'#28633f');ctx.fillStyle=leaf;ctx.beginPath();ctx.ellipse(x,y,r,r*.72,(n-2)*.12,0,Math.PI*2);ctx.fill();});
+        const bloom=id==='hibiscusTree'?'#f18ba9':'#fff0d1';
+        for(let f=0;f<5;f++){const x=[-15,8,0,18,-7][f],y=[-42,-47,-57,-31,-30][f];ctx.fillStyle=bloom;for(let pet=0;pet<5;pet++){const a=pet*Math.PI*2/5;ctx.beginPath();ctx.ellipse(x+Math.cos(a)*3.4,y+Math.sin(a)*3.1,3.2,2.2,a,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#e7b54b';ctx.beginPath();ctx.arc(x,y,1.7,0,Math.PI*2);ctx.fill();}
+        ctx.restore();
+      }else if(id==='bench'||id==='stoneBench'){
+        ctx.save();ctx.translate(p.x,top);
+        const stone=id==='stoneBench',wood=ctx.createLinearGradient(0,-17,0,8);wood.addColorStop(0,stone?'#c7c7ad':'#dca56a');wood.addColorStop(1,stone?'#777f70':'#87512f');
+        ctx.fillStyle=wood;G.rr(ctx,-18,-13,36,8,3);ctx.fill();G.rr(ctx,-18,-22,36,7,3);ctx.fill();
+        ctx.fillStyle=stone?'#657366':'#74472b';G.rr(ctx,-18,-29,36,8,3);ctx.fill();
+        ctx.fillStyle=stone?'#aab49b':'#edc18a';G.rr(ctx,-16,-28,32,4,2);ctx.fill();
+        ctx.fillStyle=stone?'#657366':'#8a5836';ctx.fillRect(-14,-5,4,12);ctx.fillRect(10,-5,4,12);
+        ctx.strokeStyle='rgba(255,238,201,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-14,-19);ctx.lineTo(14,-19);ctx.stroke();ctx.restore();
+      }else if(id==='flowerbed'||id==='hibiscus'||id==='bougainvillea'||id==='floweringBush'){
+        ctx.save();ctx.translate(p.x,top);
+        ctx.fillStyle='#6c4931';G.rr(ctx,-17,-3,34,9,5);ctx.fill();
+        for(let n=0;n<7;n++){const x=(n%4-1.5)*7,y=-8-Math.floor(n/4)*7,r=5+(n%3);ctx.fillStyle=['#3f8b4e','#579d56','#75ad5a'][n%3];ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+        for(let n=0;n<5;n++){const x=(n%3-1)*9,y=-12-Math.floor(n/3)*8;const color=id==='bougainvillea'?'#e77eae':id==='hibiscus'?'#ef7894':n%2?'#f8d77f':'#f5a8bd';ctx.fillStyle=color;for(let pet=0;pet<5;pet++){const a=pet*Math.PI*2/5;ctx.beginPath();ctx.ellipse(x+Math.cos(a)*2.8,y+Math.sin(a)*2.8,2.8,1.9,a,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#e8b94e';ctx.beginPath();ctx.arc(x,y,1.1,0,Math.PI*2);ctx.fill();}
+        ctx.restore();
+      }else if(id==='wildGrass'){
+        ctx.save();ctx.translate(p.x,top);for(let n=0;n<11;n++){const x=(n-5)*2.4,lean=Math.sin(t*1.1+n)*2.5;ctx.strokeStyle=n%2?'#4e9252':'#85b76b';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x,5);ctx.quadraticCurveTo(x-lean,-5,x+lean,-13-(n%3)*2);ctx.stroke();}ctx.restore();
+      }else{
+        G.drawEmoji(ctx,def.icon,p.x,top,def.size*z,{alpha:1});
+      }
       if(this.editing&&this.drag&&this.drag.type==='move'&&this.drag.index===index){ctx.strokeStyle='#fff2a8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y-8*z,20*z,18*z,0,0,Math.PI*2);ctx.stroke();}
       ctx.restore();
     },

@@ -1223,7 +1223,7 @@
         ctx.fillStyle='#70472b';ctx.fillRect(119,5,13,3);ctx.fillRect(121,8,2,8);ctx.fillRect(129,8,2,8);
         ctx.fillStyle='#b77b45';ctx.beginPath();ctx.moveTo(68,7);ctx.lineTo(78,7);ctx.lineTo(76,17);ctx.lineTo(70,17);ctx.closePath();ctx.fill();
         const mei=D.villagers.mei;
-        G.drawPerson(ctx,101,0,.43,{gender:'female',skin:mei.skin,shirt:mei.shirt,hair:mei.hair,facing:'front',t,seed:5.2,mood:'happy',armR:1.8+Math.sin(t*1.5)*.12});
+        G.drawPerson(ctx,101,0,.43,{spriteId:'mei',gender:'female',skin:mei.skin,shirt:mei.shirt,hair:mei.hair,facing:'front',t,seed:5.2,mood:'happy',armR:1.8+Math.sin(t*1.5)*.12});
         const rodX=85,rodY=-40,bobX=153+Math.sin(t*1.3)*3,bobY=26+Math.sin(t*2)*2;
         ctx.strokeStyle='#65452f';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(96,-28);ctx.quadraticCurveTo(89,-44,rodX,rodY);ctx.stroke();
         ctx.strokeStyle='rgba(255,248,220,.9)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(rodX,rodY);ctx.quadraticCurveTo(117,-3,bobX,bobY);ctx.stroke();
@@ -1390,7 +1390,7 @@
     // Tomas stands on the rectangular end platform, with his tackle extending
     // from the deck out over open water.
     const V=D.villagers.tomas,fx=end.x+2*z,fy=end.y-7*z;
-    G.drawPerson(ctx,fx,fy,.47*z,{gender:'male',skin:V.skin,shirt:V.shirt,hair:V.hair,beard:true,hat:true,hatColor:V.hatColor,bandana:V.bandana,facing:'front',t,seed:8.4,mood:'happy',armR:1.7+Math.sin(t*1.7)*.12});
+    G.drawPerson(ctx,fx,fy,.47*z,{spriteId:'tomas',gender:'male',skin:V.skin,shirt:V.shirt,hair:V.hair,beard:true,hat:true,hatColor:V.hatColor,bandana:V.bandana,facing:'front',t,seed:8.4,mood:'happy',armR:1.7+Math.sin(t*1.7)*.12});
     const tipX=fx+22*z,tipY=fy-58*z;
     ctx.strokeStyle='#553c2a';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(fx-5*z,fy-39*z);ctx.quadraticCurveTo(fx-17*z,fy-49*z,tipX,tipY);ctx.stroke();
     const bobX=tipX+34*z+Math.sin(t*1.2)*5*z,bobY=tipY+34*z+Math.sin(t*2.1)*2*z;
@@ -1497,7 +1497,7 @@
     const headTilt=Math.sin(t*.8+v.wait*1.7)*.035;
     ctx.save();ctx.fillStyle='rgba(20,42,30,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+2*z,12*z,4*z,0,0,Math.PI*2);ctx.fill();ctx.restore();
     G.drawPerson(ctx, p.x, p.y, scale, {
-      gender:d.gender||'male', skin:d.skin, shirt:d.shirt, trim:d.trim, hair:d.hair,
+      spriteId:v.id, gender:d.gender||'male', skin:d.skin, shirt:d.shirt, trim:d.trim, hair:d.hair,
       hairStyle:d.hairStyle, faceShape:d.faceShape, eyeStyle:d.eyeStyle, eyeColor:({chief:'#3d251d',lola:'#5b3828',tomas:'#24150f',kiko:'#493047',amara:'#24150f',mei:'#35251f'})[v.id],
       outfit:d.outfit, outfitColor:d.outfitColor, necklace:d.necklace, earrings:d.earrings, freckles:d.freckles,
       build:d.build, pose:d.personality==='wise'&&idlePose==='wave'?'hip':idlePose, personality:d.personality, pattern:d.pattern, hairAccessory:d.hairAccessory,

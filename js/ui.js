@@ -234,7 +234,7 @@
   ui.storage = () => {
     const s = G.state;
     const ids = Object.keys(s.inv).filter((k) => s.inv[k] > 0);
-    const cards = ids.map((id) => { const it = D.item(id); return `<button class="card" data-id="${id}"><div class="ic">${it.icon}</div><div class="nm">${it.name}</div><div class="meta big">×${s.inv[id]}</div><div class="meta">Sell: ${it.sell}🪙 each</div></button>`; });
+    const cards = ids.map((id) => { const it = D.item(id); return `<button class="card" data-id="${id}"><div class="ic">${it.icon}</div><div class="nm">${it.name}</div><div class="meta big">×${s.inv[id]}</div><div class="meta">Sell: ${Math.round(it.sell * 1.35)}🪙 each</div></button>`; });
     const counter = Object.keys(s.cafe.counter).filter((k) => s.cafe.counter[k] > 0).map((k) => `${D.dish(k).icon}×${s.cafe.counter[k]}`).join('  ');
     ui.modal({
       title: '📦 Storage Barn',
@@ -245,11 +245,11 @@
   };
   ui.sell = (id) => {
     const it = D.item(id), have = G.count(id);
-    const sellN = (n) => { n = Math.min(n, G.count(id)); if (n <= 0) return; G.state.inv[id] -= n; G.addCoins(n * it.sell); G.track('sell', id, n); G.sfx('coin'); ui.toast(`Sold ${n} ${it.icon} for ${n * it.sell} 🪙`); ui.storage(); };
+    const sellN = (n) => { n = Math.min(n, G.count(id)); if (n <= 0) return; const payout = Math.round(n * it.sell * 1.35); G.state.inv[id] -= n; G.addCoins(payout); G.track('sell', id, n); G.sfx('coin'); ui.toast(`Sold ${n} ${it.icon} for ${payout} 🪙`); ui.storage(); };
     ui.modal({
       title: `Sell ${it.name}`, center: true,
-      body: `<div class="center-text"><div class="big-emoji">${it.icon}</div>You have <b>${have}</b>. Market price: <b>${it.sell} 🪙</b> each.<br><small>Tip: cooking dishes earns much more!</small></div>`,
-      buttons: [{ label: 'Back', cls: 'ghost', f: () => ui.storage() }, { label: `Sell 1`, f: () => sellN(1) }, { label: `Sell all (${have * it.sell}🪙)`, cls: 'primary', f: () => sellN(have) }],
+      body: `<div class="center-text"><div class="big-emoji">${it.icon}</div>You have <b>${have}</b>. Market price: <b>${Math.round(it.sell * 1.35)} 🪙</b> each.<br><small>Tip: cooking dishes earns much more!</small></div>`,
+      buttons: [{ label: 'Back', cls: 'ghost', f: () => ui.storage() }, { label: `Sell 1`, f: () => sellN(1) }, { label: `Sell all (${Math.round(have * it.sell * 1.35)}🪙)`, cls: 'primary', f: () => sellN(have) }],
     });
   };
 

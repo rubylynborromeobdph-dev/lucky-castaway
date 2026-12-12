@@ -877,49 +877,46 @@
 
   function drawFruitTree(ctx,p,z,t,alpha=1,fruitReady=false,fruitIcon='🥭'){
     ctx.save();ctx.globalAlpha*=alpha;
-    ctx.fillStyle='#80502d';ctx.strokeStyle='#5b371f';ctx.lineWidth=2*z;
-    ctx.beginPath();ctx.moveTo(p.x-5*z,p.y+2*z);ctx.quadraticCurveTo(p.x-3*z,p.y-35*z,p.x+1*z,p.y-57*z);
-    ctx.lineTo(p.x+9*z,p.y-57*z);ctx.quadraticCurveTo(p.x+5*z,p.y-28*z,p.x+8*z,p.y+2*z);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle='#9a6738';ctx.beginPath();ctx.ellipse(p.x+2*z,p.y+1*z,13*z,4*z,0,0,Math.PI*2);ctx.fill();
-    const sway=Math.sin(t*1.2+p.x*.02)*2.4*z;
-    // Layered leaf highlights and a soft canopy shadow give fruit trees more volume.
-    ctx.fillStyle='rgba(35,70,30,.16)';ctx.beginPath();ctx.ellipse(p.x+1*z,p.y-59*z,27*z,8*z,0,0,Math.PI*2);ctx.fill();
-    // Broad, overlapping canopy clusters with leaf highlights and visible fruit stems.
-    [[-22,-61,20],[-4,-69,25],[17,-61,19],[-12,-86,21],[11,-88,19],[0,-76,22]].forEach(([dx,dy,r],k)=>{
-      const lx=p.x+dx*z+sway*(k%2?1:-.65),ly=p.y+dy*z;
-      ctx.fillStyle=['#176b39','#238b45','#2fae4c','#3aaf55','#268e45','#4ab85c'][k];
-      ctx.beginPath();ctx.arc(lx,ly,r*z,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle='rgba(14,78,38,.5)';ctx.lineWidth=1.35*z;ctx.stroke();
-      ctx.strokeStyle='rgba(220,255,190,.28)';ctx.lineWidth=Math.max(.7,z);
-      ctx.beginPath();ctx.moveTo(lx-r*.42*z,ly+2*z);ctx.quadraticCurveTo(lx,ly-r*.5*z,lx+r*.45*z,ly-r*.2*z);ctx.stroke();
-      for(let n=0;n<3;n++){const a=n*2.1+k*.8;ctx.fillStyle='rgba(190,245,150,.38)';ctx.beginPath();ctx.ellipse(lx+Math.cos(a)*r*.5*z,ly+Math.sin(a)*r*.48*z,2.4*z,1.2*z,a,0,Math.PI*2);ctx.fill();}
+    const sway=Math.sin(t*1.05+p.x*.018)*2.8*z;
+    // A taller, visibly woody trunk with a forked crown. Keep the trunk readable
+    // below the foliage so the mango tree reads as a tree, not a round shrub.
+    const trunk=ctx.createLinearGradient(p.x-8*z,p.y,p.x+9*z,p.y);
+    trunk.addColorStop(0,'#684027');trunk.addColorStop(.42,'#a87543');trunk.addColorStop(1,'#70452b');
+    ctx.fillStyle=trunk;ctx.strokeStyle='#58351f';ctx.lineWidth=1.5*z;
+    ctx.beginPath();ctx.moveTo(p.x-7*z,p.y+3*z);ctx.quadraticCurveTo(p.x-3*z,p.y-34*z,p.x-1*z,p.y-76*z);
+    ctx.lineTo(p.x+7*z,p.y-76*z);ctx.quadraticCurveTo(p.x+8*z,p.y-33*z,p.x+11*z,p.y+3*z);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#70452b';ctx.lineWidth=4*z;ctx.lineCap='round';
+    [[0,-60,-20,-91],[3,-65,19,-94],[1,-76,-5,-106],[4,-72,30,-83]].forEach(([x1,y1,x2,y2])=>{
+      ctx.beginPath();ctx.moveTo(p.x+x1*z,p.y+y1*z);ctx.quadraticCurveTo(p.x+(x1+x2)*.52*z+sway*.3,p.y+(y1+y2)*.52*z,p.x+x2*z+sway,p.y+y2*z);ctx.stroke();
     });
-    // Small branch forks and individual leaf tips break the perfectly round canopy edge.
-    // Overlapping, offset foliage layers create a less spherical, more grown-in silhouette.
-    [[-29,-68,9],[-17,-95,8],[4,-103,10],[25,-87,9],[30,-63,8],[-2,-55,8]].forEach(([dx,dy,r],k)=>{
-      const lx=p.x+dx*z+sway*(k%2?1:-.6),ly=p.y+dy*z;
-      ctx.fillStyle=['#1d713b','#2b8744','#438f45','#347d3e','#5a9f4b','#236b39'][k];
-      ctx.beginPath();ctx.ellipse(lx,ly,r*z,r*.64*z,(k-2)*.16,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle='rgba(204,245,164,.22)';ctx.lineWidth=.8*z;ctx.beginPath();ctx.moveTo(lx-r*.55*z,ly);ctx.lineTo(lx+r*.55*z,ly-r*.12*z);ctx.stroke();
+    ctx.fillStyle='rgba(29,61,31,.2)';ctx.beginPath();ctx.ellipse(p.x+2*z,p.y-73*z,39*z,12*z,0,0,Math.PI*2);ctx.fill();
+    // Uneven overlapping leaf masses, with varied greens and fine leaf-tip detail.
+    const crowns=[[-28,-83,18],[-12,-96,22],[12,-101,23],[31,-86,18],[-31,-66,16],[-7,-75,25],[19,-75,23],[38,-67,13],[-4,-117,15],[22,-119,14]];
+    crowns.forEach(([dx,dy,r],k)=>{
+      const x=p.x+dx*z+sway*(k%2?1:-.55),y=p.y+dy*z+Math.sin(t*1.2+k)*.7*z;
+      const g=ctx.createRadialGradient(x-r*.35*z,y-r*.48*z,1,x,y,r*1.35*z);
+      g.addColorStop(0,['#8fca68','#76b95b','#69ad53'][k%3]);g.addColorStop(.48,['#347e43','#2e7540','#40894a'][k%3]);g.addColorStop(1,'#194f32');
+      ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,r*z,r*.68*z,(k-4)*.055,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(17,69,38,.42)';ctx.lineWidth=1*z;ctx.stroke();
+      ctx.strokeStyle='rgba(220,249,177,.3)';ctx.lineWidth=.75*z;
+      for(let leaf=0;leaf<4;leaf++){
+        const a=leaf*1.57+k*.7,lx=x+Math.cos(a)*r*.46*z,ly=y+Math.sin(a)*r*.32*z;
+        ctx.beginPath();ctx.moveTo(lx-3*z,ly+1*z);ctx.quadraticCurveTo(lx,ly-2*z,lx+3*z,ly-1*z);ctx.stroke();
+      }
     });
-    if(fruitIcon==='🥭'||fruitIcon==='🍈'){
-      for(let blossom=0;blossom<4;blossom++){const bx=p.x+(-18+blossom*12)*z+sway,by=p.y+(-91+(blossom%2)*12)*z;ctx.fillStyle='rgba(255,235,190,.85)';for(let pet=0;pet<5;pet++){const a=pet*Math.PI*2/5;ctx.beginPath();ctx.arc(bx+Math.cos(a)*2.2*z,by+Math.sin(a)*2.2*z,1.5*z,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#e9b84d';ctx.beginPath();ctx.arc(bx,by,1*z,0,Math.PI*2);ctx.fill();}
-    }
-
-    ctx.strokeStyle='#6e9d4e';ctx.lineWidth=1.6*z;ctx.lineCap='round';
-    [[-27,-67,-35,-79],[-23,-82,-29,-94],[24,-65,32,-77],[18,-87,26,-97],[0,-98,5,-108]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(p.x+x1*z+sway,p.y+y1*z);ctx.quadraticCurveTo(p.x+(x1+x2)*.5*z+sway,p.y+(y1+y2)*.5*z-2*z,p.x+x2*z+sway,p.y+y2*z);ctx.stroke();});
-    [[-34,-79],[-29,-94],[32,-77],[26,-97],[5,-108]].forEach(([lx,ly],i)=>{ctx.fillStyle=['#58ad5a','#77c36a','#3f984b'][i%3];ctx.beginPath();ctx.ellipse(p.x+lx*z+sway,p.y+ly*z,4.2*z,2.1*z,-.6,0,Math.PI*2);ctx.fill();});
-    if(fruitReady){
-      [[-20,-65],[-2,-82],[17,-67],[5,-53]].forEach(([dx,dy],k)=>{
-        const bob=Math.sin(t*3.2+k*1.7)*1.5*z;
-        G.drawEmoji(ctx,fruitIcon,p.x+dx*z+sway,p.y+dy*z+bob,13*z);
-      });
-    }else{
-      [[-13,-72],[12,-76]].forEach(([dx,dy])=>{
-        ctx.fillStyle='#86c96b';ctx.beginPath();ctx.arc(p.x+dx*z+sway,p.y+dy*z,3*z,0,Math.PI*2);ctx.fill();
-      });
-    }
-    ctx.restore();return 92*z;
+    // Hanging mangoes are visible even between harvest cycles, with a gentle sway.
+    const mangoes=[[-22,-72],[-5,-91],[17,-76],[29,-61]];
+    mangoes.forEach(([dx,dy],k)=>{
+      const bob=Math.sin(t*2.1+k*1.8)*1.5*z,x=p.x+dx*z+sway*.6,y=p.y+dy*z+bob;
+      if(fruitReady||k===0||k===2){
+        ctx.strokeStyle='#526b35';ctx.lineWidth=1*z;ctx.beginPath();ctx.moveTo(x,y-7*z);ctx.lineTo(x+1*z,y-2*z);ctx.stroke();
+        const fg=ctx.createLinearGradient(x-4*z,y-5*z,x+5*z,y+7*z);
+        fg.addColorStop(0,'#f7d66d');fg.addColorStop(.45,'#ef9d35');fg.addColorStop(1,'#c65b28');
+        ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(x,y+2*z,4.3*z,7*z,-.28,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(255,239,169,.7)';ctx.beginPath();ctx.ellipse(x-1.6*z,y,1*z,2.8*z,-.3,0,Math.PI*2);ctx.fill();
+      }
+    });
+    ctx.restore();return 112*z;
   }
 
   function drawHabitat(ctx,p,z,t,alpha=1,kind='mangrove'){

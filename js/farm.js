@@ -35,14 +35,7 @@
   // A proper six-by-ten rectangular garden district, arranged like a mobile
   // isometric farming sim. Existing crop indices remain stable for old saves.
   const plotTiles = [];
-  for (let i = 7; i <= 12; i++) for (let j = 8; j <= 17; j++) plotTiles.push([i, j]);
-  const plotSet = new Set(plotTiles.map(([i,j]) => key(i,j)));
-  const outerBeds = [];
-  for (let i = 7; i <= 12; i++) for (let j = 5; j <= 14; j++) {
-    if (!plotSet.has(key(i,j))) outerBeds.push([i,j]);
-  }
-  outerBeds.sort((a,b) => Math.hypot(a[0]-9.5,a[1]-9) - Math.hypot(b[0]-9.5,b[1]-9));
-  outerBeds.forEach(([i,j]) => plotTiles.push([i,j]));
+  for (let i = 5; i <= 10; i++) for (let j = 8; j <= 17; j++) plotTiles.push([i, j]);
   plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
   const buildings = [
@@ -605,14 +598,14 @@
     // Main avenue from the café plaza into the garden, then toward the lagoon.
     drawIslandPath([[5,4],[6,5],[7,6],[8,7],[9,8],[10,9],[12,10],[14,12],[16,15]],22);
     // A garden-side lane links the crop district to the animal and orchard areas.
-    drawIslandPath([[9,8],[7,9],[5,11],[4,13],[5,16],[5,18]],16);
+    drawIslandPath([[9,8],[7,9],[5,11],[3,13],[3,15],[4,18]],16);
     // A coastal lane leads to the fishing dock and beach activity area.
-    drawIslandPath([[12,10],[13,12],[12,14],[10,16],[7,18],[4,18],[1,18]],16);
+    drawIslandPath([[10,9],[12,11],[13,13],[12,15],[10,17],[7,18],[4,18],[1,18]],16);
 
     // Timber fence around the rectangular crop district, matching the clear
     // farm-zone boundaries in the reference screenshots.
     {
-      const corners=[[6.5,7.5],[12.5,7.5],[12.5,17.5],[6.5,17.5]].map(([i,j])=>Farm.toScreen(iso(i,j).x,iso(i,j).y));
+      const corners=[[4.5,7.5],[10.5,7.5],[10.5,17.5],[4.5,17.5]].map(([i,j])=>Farm.toScreen(iso(i,j).x,iso(i,j).y));
       ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
       ctx.strokeStyle='rgba(58,39,25,.22)';ctx.lineWidth=5*z;ctx.beginPath();corners.forEach((p,n)=>n?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();
       ctx.strokeStyle='#875a35';ctx.lineWidth=2.7*z;ctx.beginPath();corners.forEach((p,n)=>n?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();

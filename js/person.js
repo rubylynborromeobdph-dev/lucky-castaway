@@ -199,7 +199,7 @@
     if(o.hat){ctx.fillStyle=o.hatColor||'#d7aa65';ctx.beginPath();ctx.ellipse(0,-101,23,5,0,0,Math.PI*2);ctx.fill();G.rr(ctx,-13,-114,26,14,5);ctx.fill();ctx.fillStyle=o.hatBand||'#f8e7bd';ctx.fillRect(-12,-105,24,3);}
     if(o.chefHat){fillRound(-12,-102,24,9,3,'#fff');ctx.beginPath();ctx.arc(-7,-102,7,0,Math.PI*2);ctx.arc(7,-102,7,0,Math.PI*2);ctx.arc(0,-108,8,0,Math.PI*2);ctx.fill();}
     ctx.restore(); // end independently animated hair group
-    if(o.glasses){ctx.strokeStyle=o.glassesColor||'#344054';ctx.lineWidth=1.5;if(o.facing==='side'){G.rr(ctx,5,-83,8,7,2.5);ctx.stroke();}else{G.rr(ctx,-14,-83,12,9,3);ctx.stroke();G.rr(ctx,2,-83,12,9,3);ctx.stroke();line(-2,-79,2,-79);}}
+    if(o.glasses){ctx.strokeStyle=o.glassesColor||'#344054';ctx.lineWidth=1.25;if(o.facing==='side'){ctx.beginPath();ctx.ellipse(7,-79,7.2,5.8,0,0,Math.PI*2);ctx.stroke();}else{G.rr(ctx,-14,-83,12,9,3);ctx.stroke();G.rr(ctx,2,-83,12,9,3);ctx.stroke();line(-2,-79,2,-79);}}
     // Truly different eye construction for every character, including lids and iris proportions.
     const style=o.eyeStyle||'soft', eyeY=style==='sleepy'?-78:-79;
     const blink=Math.pow(Math.max(0,Math.sin(phase*1.73+(o.seed||0)*2.1)),34);
@@ -236,14 +236,41 @@
     // Direction-aware faces: a true side profile or back view while walking.
     if(true){
       if(o.facing==='side'){
-        ctx.save();ctx.translate(6,-79);ctx.scale(.62,.76);ctx.translate(-6,79);
-        if(style==='smile'){ctx.strokeStyle=hair;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(4,-78);ctx.quadraticCurveTo(10,-73,14,-78);ctx.stroke();}
-        else drawEye(7,1);
-        ctx.strokeStyle=o.browColor||hair;ctx.lineWidth=2;
-        if(o.mood==='angry')line(4,-88,12,-86);else if(o.mood==='sad'||o.mood==='worried')line(4,-88,12,-90);else line(4,-89,12,-90);
-        ctx.fillStyle='rgba(244,114,182,.28)';ctx.beginPath();ctx.ellipse(10,-70,3.2,2.1,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle=skin;ctx.beginPath();ctx.moveTo(15,-75);ctx.quadraticCurveTo(22,-72,16,-68);ctx.quadraticCurveTo(14,-70,15,-75);ctx.fill();
-        ctx.strokeStyle='#984d55';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(10,-65);ctx.quadraticCurveTo(14,-62,17,-65);ctx.stroke();
+        // Three-quarter profile: retain a smaller far eye so the face reads as turned,
+        // not as a single oversized eye. Keep features compact and avoid stray strokes.
+        ctx.save();
+        ctx.translate(3,-79);
+        ctx.scale(.82,.9);
+        ctx.translate(-3,79);
+        ctx.save();
+        ctx.translate(-4,-79);
+        ctx.scale(.48,.68);
+        ctx.translate(4,79);
+        drawEye(-4,-1);
+        ctx.restore();
+        drawEye(7,1);
+        ctx.strokeStyle=o.browColor||hair;
+        ctx.lineWidth=1.25;
+        if(o.mood==='angry') line(3,-88,10,-87);
+        else if(o.mood==='sad'||o.mood==='worried') line(3,-88,10,-89);
+        else line(3,-89,10,-89.5);
+        // A small, softly curved nose and a single clean mouth line.
+        ctx.strokeStyle='rgba(115,70,58,.72)';
+        ctx.lineWidth=1.15;
+        ctx.beginPath();
+        ctx.moveTo(13,-76);
+        ctx.quadraticCurveTo(17,-73,14,-70);
+        ctx.stroke();
+        ctx.strokeStyle='#984d55';
+        ctx.lineWidth=1.35;
+        ctx.beginPath();
+        ctx.moveTo(8,-64);
+        ctx.quadraticCurveTo(12,-62,15,-64);
+        ctx.stroke();
+        ctx.fillStyle='rgba(244,114,182,.18)';
+        ctx.beginPath();
+        ctx.ellipse(10,-70,2.6,1.7,0,0,Math.PI*2);
+        ctx.fill();
         ctx.restore();
       }else{
         if(style==='smile'){ctx.strokeStyle=hair;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-13,-78);ctx.quadraticCurveTo(-7,-72,-1,-78);ctx.moveTo(1,-78);ctx.quadraticCurveTo(7,-72,13,-78);ctx.stroke();}

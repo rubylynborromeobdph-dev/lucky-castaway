@@ -224,7 +224,7 @@
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
     if(p.edit&&G.Garden){if(!cancelled)G.Garden.pointerUp(e.clientX,e.clientY,p.maxTravel>18);return;}
-    if(p.cafeDrag&&G.Cafe){if(!cancelled)G.Cafe.pointerUp();return;}
+    if(p.cafeDrag&&G.Cafe){G.Cafe.pointerUp(!cancelled&&p.maxTravel>18);return;}
     if (!cancelled && !p.multi && p.maxTravel <= 18 && pointers.size === 0) tap(e.clientX, e.clientY);
     if (pinch === null) for (const q of pointers.values()) q.moved = true;
   };

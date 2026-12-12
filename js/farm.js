@@ -583,6 +583,23 @@
       }
     }
 
+    // Winding island footpaths connect the garden, open café, lagoon and fishing dock.
+    // Layered strokes create a softly raised packed-earth road with stone edging.
+    const drawIslandPath=(tiles,width=18)=>{
+      const pts=tiles.map(([i,j])=>Farm.toScreen(iso(i,j).x,iso(i,j).y));
+      const trace=()=>{ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let n=1;n<pts.length-1;n++){const mx=(pts[n].x+pts[n+1].x)/2,my=(pts[n].y+pts[n+1].y)/2;ctx.quadraticCurveTo(pts[n].x,pts[n].y,mx,my);}ctx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);};
+      ctx.save();ctx.lineCap='round';ctx.lineJoin='round';trace();ctx.strokeStyle='rgba(73,54,35,.22)';ctx.lineWidth=(width+7)*z;ctx.stroke();
+      trace();ctx.strokeStyle='#b99a68';ctx.lineWidth=(width+2)*z;ctx.stroke();
+      trace();ctx.strokeStyle='#e6d2a6';ctx.lineWidth=width*z;ctx.stroke();
+      trace();ctx.strokeStyle='rgba(255,246,214,.36)';ctx.lineWidth=2*z;ctx.stroke();
+      // Small irregular stepping stones soften the path edges.
+      for(let n=1;n<pts.length-1;n++){const p=pts[n];for(let side of [-1,1]){ctx.fillStyle='rgba(116,111,87,.42)';ctx.beginPath();ctx.ellipse(p.x+side*10*z,p.y+((n%2)?5:-5)*z,3.2*z,1.9*z,.2,0,Math.PI*2);ctx.fill();}}
+      ctx.restore();
+    };
+    drawIslandPath([[16,4],[15,5.5],[14,7],[13,9],[14,11],[16,13],[18,16]],18);
+    drawIslandPath([[13,9],[11.5,8],[10,7],[8,6]],15);
+    drawIslandPath([[13,9],[11,11],[8.5,13],[5,15.5],[1,18]],15);
+
     // plots (flat soil)
     plotTiles.forEach((base, idx) => { const [i,j]=plotTile(idx);
       if (!insideIsland(i,j,s.level)) return;

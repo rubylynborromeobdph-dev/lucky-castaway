@@ -1345,8 +1345,10 @@
     ctx.save();ctx.globalAlpha*=alpha;
     // Reversed-L timber jetty: a shore-to-water approach turns into a long
     // rectangular fishing platform, so the silhouette is unmistakable.
-    const land={x:p.x+66*z,y:p.y+31*z},elbow={x:p.x-34*z,y:p.y-15*z};
-    const end={x:p.x-164*z,y:p.y-15*z};
+    // The main dock now opens toward the eastern sea, with its landward
+    // approach behind the pier and the fishing head projecting offshore.
+    const land={x:p.x-66*z,y:p.y+31*z},elbow={x:p.x+34*z,y:p.y-15*z};
+    const end={x:p.x+164*z,y:p.y-15*z};
     const quad=(a,b,w)=>{const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),nx=-dy/len*w,ny=dx/len*w;return [{x:a.x+nx,y:a.y+ny},{x:b.x+nx,y:b.y+ny},{x:b.x-nx,y:b.y-ny},{x:a.x-nx,y:a.y-ny}];};
     const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.slice(1).forEach(q=>ctx.lineTo(q.x,q.y));ctx.closePath();ctx.fill();};
     const approach=quad(land,elbow,12*z),arm=quad(elbow,end,16*z);
@@ -1376,15 +1378,15 @@
     // from the deck out over open water.
     const V=D.villagers.tomas,fx=end.x+2*z,fy=end.y-7*z;
     G.drawPerson(ctx,fx,fy,.47*z,{gender:'male',skin:V.skin,shirt:V.shirt,hair:V.hair,beard:true,hat:true,hatColor:V.hatColor,bandana:V.bandana,facing:'front',t,seed:8.4,mood:'happy',armR:1.7+Math.sin(t*1.7)*.12});
-    const tipX=fx-22*z,tipY=fy-58*z;
+    const tipX=fx+22*z,tipY=fy-58*z;
     ctx.strokeStyle='#553c2a';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(fx-5*z,fy-39*z);ctx.quadraticCurveTo(fx-17*z,fy-49*z,tipX,tipY);ctx.stroke();
-    const bobX=tipX-34*z+Math.sin(t*1.2)*5*z,bobY=tipY+34*z+Math.sin(t*2.1)*2*z;
+    const bobX=tipX+34*z+Math.sin(t*1.2)*5*z,bobY=tipY+34*z+Math.sin(t*2.1)*2*z;
     ctx.strokeStyle='rgba(255,247,219,.8)';ctx.lineWidth=1*z;ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.quadraticCurveTo(tipX-14*z,tipY+16*z,bobX,bobY);ctx.stroke();
     ctx.fillStyle='#f36f78';ctx.beginPath();ctx.ellipse(bobX,bobY,3*z,2*z,0,0,Math.PI*2);ctx.fill();
     // Gentle water rings around the float.
     ctx.strokeStyle='rgba(229,255,249,.65)';ctx.lineWidth=1*z;ctx.beginPath();ctx.ellipse(bobX,bobY+4*z,10*z+Math.sin(t*2)*2*z,2.5*z,0,0,Math.PI*2);ctx.stroke();
     // A small moored skiff sits beside the outer arm.
-    const bx=p.x-112*z,by=p.y+33*z+Math.sin(t*1.7)*2*z;
+    const bx=p.x+112*z,by=p.y+33*z+Math.sin(t*1.7)*2*z;
     ctx.fillStyle='rgba(16,48,54,.18)';ctx.beginPath();ctx.ellipse(bx,by+8*z,27*z,4*z,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#573a27';ctx.beginPath();ctx.moveTo(bx-26*z,by-2*z);ctx.quadraticCurveTo(bx-16*z,by+11*z,bx+20*z,by+9*z);ctx.lineTo(bx+29*z,by-3*z);ctx.quadraticCurveTo(bx+2*z,by+2*z,bx-26*z,by-2*z);ctx.fill();
     ctx.fillStyle='#c58b52';ctx.beginPath();ctx.moveTo(bx-18*z,by-4*z);ctx.lineTo(bx+20*z,by-4*z);ctx.lineTo(bx+13*z,by+4*z);ctx.lineTo(bx-13*z,by+4*z);ctx.closePath();ctx.fill();

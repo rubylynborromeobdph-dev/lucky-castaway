@@ -1,6 +1,6 @@
 /* Lucky Castaway - service worker: lets the game load offline once it's been opened.
    Bump CACHE when you change files so players get the new version. */
-const CACHE = 'lucky-castaway-v86';
+const CACHE = 'lucky-castaway-v87';
 const FILES = [
   './', './index.html', './manifest.json', './css/style.css',
   './js/util.js', './js/audio.js', './js/data.js', './js/state.js', './js/person.js', './js/fx.js',

@@ -9,8 +9,8 @@
   G.drawPerson=function(ctx,x,y,s,o={}){
     if(o.spriteId && villagerCells[o.spriteId] && villagerSheet.complete && villagerSheet.naturalWidth){
       const [sx,sy]=villagerCells[o.spriteId], bob=o.walk>0?Math.abs(Math.sin((o.walk||0)*Math.PI*2))*2.2:Math.sin((o.t||0)*2.1+(o.seed||0))*0.8;
-      const w=66*s,h=96*s;
-      ctx.save();ctx.globalAlpha=.2;ctx.fillStyle='#243d2e';ctx.beginPath();ctx.ellipse(x,y+1.5*s,13*s,3.5*s,0,0,Math.PI*2);ctx.fill();ctx.restore();
+      const w=72*s,h=106*s;
+      ctx.save();ctx.globalAlpha=.2;ctx.fillStyle='#243d2e';ctx.beginPath();ctx.ellipse(x,y+1.5*s,15*s,4*s,0,0,Math.PI*2);ctx.fill();ctx.restore();
       ctx.save();ctx.translate(x,y-bob*s);ctx.drawImage(villagerSheet,sx,sy,128,190,-w/2,-h,w,h);ctx.restore();return;
     }
     const facing='front'; // Keep every character front-facing; movement animation remains unchanged.

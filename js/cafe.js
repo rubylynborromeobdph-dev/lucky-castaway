@@ -49,7 +49,7 @@
     const c = Cafe.chef;
     if (!c.init) { c.x=c.tx=L.stoves[0].x; c.y=c.ty=L.chefY+34; c.init=true; }
     const dx=c.tx-c.x,dy=c.ty-c.y,dist=Math.hypot(dx,dy);
-    if(dist>2){const step=Math.min(dist,260*dt);c.x+=dx/dist*step;c.y+=dy/dist*step;c.walk+=dt*2.5;if(Math.abs(dx)>1)c.look=dx>=0?1:-1;c.facing=Math.abs(dx)>Math.abs(dy)*1.15?'side':dy<0?'back':'front';}else{c.walk=0;c.x=c.tx;c.y=c.ty;}
+    if(dist>2){const step=Math.min(dist,260*dt);c.x+=dx/dist*step;c.y+=dy/dist*step;c.walk+=dt*2.5;if(Math.abs(dx)>1)c.look=dx>=0?1:-1;c.facing=Math.abs(dx)>Math.abs(dy)*1.15?'side':'front';}else{c.walk=0;c.x=c.tx;c.y=c.ty;}
 
     // spawn customers
     // Sanitize legacy or interrupted-session values so a bad timer can never
@@ -89,7 +89,7 @@
         const tx = k.state === 'in' ? seat.x : L.door.x, ty = k.state === 'in' ? seat.y : L.door.y;
         const dx = tx - k.x, dy = ty - k.y, d = Math.hypot(dx, dy);
         if (d < 3) { if (k.state === 'in') { k.state = 'wait'; k.walk = 0; } else { if (Cafe.waiter && Cafe.waiter.target === k) Cafe.waiter.target = null; Cafe.customers.splice(i, 1); continue; } }
-        else { const sp = Math.min(d, 150 * dt); k.x += (dx / d) * sp; k.y += (dy / d) * sp; k.walk += dt * 2; k.dir = dx >= 0 ? 1 : -1; k.facing = Math.abs(dx)>Math.abs(dy)*1.15?'side':dy<0?'back':'front'; }
+        else { const sp = Math.min(d, 150 * dt); k.x += (dx / d) * sp; k.y += (dy / d) * sp; k.walk += dt * 2; k.dir = dx >= 0 ? 1 : -1; k.facing = Math.abs(dx)>Math.abs(dy)*1.15?'side':'front'; }
       } else if (k.state === 'wait') {
         k.patience -= dt;
         if (k.patience <= 0) { k.state = 'out'; k.angry = 3; }

@@ -206,7 +206,7 @@
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
     p.maxTravel = Math.max(p.maxTravel, Math.hypot(p.x - p.sx, p.y - p.sy));
-    if (p.maxTravel > 18) p.moved = true;
+    if (p.maxTravel > (p.edit ? 6 : 18)) p.moved = true;
     if(p.edit&&G.Garden){G.Garden.pointerMove(e.clientX,e.clientY,p.moved);return;}
     if(p.cafeDrag&&G.Cafe){if(p.moved)G.Cafe.pointerMove(e.clientX,e.clientY);return;}
     const onFarm = main.mode === 'game' && main.tab === 'farm';
@@ -223,7 +223,7 @@
     p.maxTravel = Math.max(p.maxTravel, Math.hypot(e.clientX - p.sx, e.clientY - p.sy));
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
-    if(p.edit&&G.Garden){if(!cancelled)G.Garden.pointerUp(e.clientX,e.clientY,p.maxTravel>18);return;}
+    if(p.edit&&G.Garden){if(!cancelled)G.Garden.pointerUp(e.clientX,e.clientY,p.maxTravel>6);return;}
     if(p.cafeDrag&&G.Cafe){G.Cafe.pointerUp(!cancelled&&p.maxTravel>18);return;}
     if (!cancelled && !p.multi && p.maxTravel <= 18 && pointers.size === 0) tap(e.clientX, e.clientY);
     if (pinch === null) for (const q of pointers.values()) q.moved = true;

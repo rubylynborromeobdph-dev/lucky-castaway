@@ -216,7 +216,7 @@
       const d = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
       G.Farm.zoomAt(d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
       pinch.d = d;
-    } else if (pointers.size === 1 && p.moved) G.Farm.pan(dx, dy);
+    }
   });
   const finishPointer = (e, cancelled) => {
     const p = pointers.get(e.pointerId); if (!p) return;

@@ -195,6 +195,7 @@
     if (p.multi) for (const q of pointers.values()) q.multi = true;
     pointers.set(e.pointerId, p);
     if (main.mode === 'game' && main.tab === 'farm' && G.Garden && G.Garden.editing) { p.edit=true; G.Garden.pointerDown(e.clientX,e.clientY); return; }
+    if (main.mode === 'game' && main.tab === 'farm') p.pan=true;
     if (main.mode === 'game' && main.tab === 'cafe' && G.state.cafe.built && G.Cafe && G.Cafe.pointerDown(e.clientX,e.clientY)) { p.cafeDrag=true; return; }
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
@@ -206,7 +207,7 @@
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
     p.maxTravel = Math.max(p.maxTravel, Math.hypot(p.x - p.sx, p.y - p.sy));
-    if (p.maxTravel > (p.edit ? 6 : 18)) p.moved = true;
+    if (p.maxTravel > (p.edit || p.pan ? 6 : 18)) p.moved = true;
     if(p.edit&&G.Garden){G.Garden.pointerMove(e.clientX,e.clientY,p.moved);return;}
     if(p.cafeDrag&&G.Cafe){if(p.moved)G.Cafe.pointerMove(e.clientX,e.clientY);return;}
     const onFarm = main.mode === 'game' && main.tab === 'farm';
@@ -216,6 +217,8 @@
       const d = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
       G.Farm.zoomAt(d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
       pinch.d = d;
+    } else if (p.pan && pointers.size === 1 && p.moved) {
+      G.Farm.pan(dx, dy);
     }
   });
   const finishPointer = (e, cancelled) => {
@@ -225,7 +228,7 @@
     if (pointers.size < 2) pinch = null;
     if(p.edit&&G.Garden){if(!cancelled)G.Garden.pointerUp(e.clientX,e.clientY,p.maxTravel>6);return;}
     if(p.cafeDrag&&G.Cafe){G.Cafe.pointerUp(!cancelled&&p.maxTravel>18);return;}
-    if (!cancelled && !p.multi && p.maxTravel <= 18 && pointers.size === 0) tap(e.clientX, e.clientY);
+    if (!cancelled && !p.multi && p.maxTravel <= 6 && pointers.size === 0) tap(e.clientX, e.clientY);
     if (pinch === null) for (const q of pointers.values()) q.moved = true;
   };
   window.addEventListener('pointerup', (e) => finishPointer(e, false));

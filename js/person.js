@@ -81,7 +81,7 @@
     };
     arm(-1);arm(1);
     // Head is intentionally oversized and individually shaped.
-    ctx.save();ctx.translate(0,-79);ctx.rotate(walk>0?-step*.018:Math.sin(phase*1.1)*.012);ctx.scale(head,head);if(o.facing==='side'){ctx.translate(3,0);ctx.scale(.86,1);}ctx.translate(0,79);
+    ctx.save();ctx.translate(0,-79);ctx.rotate(walk>0?-step*.018:Math.sin(phase*1.1)*.012);ctx.scale(head,head);if(o.facing==='side'){ctx.translate(4,0);ctx.scale(.76,1);}ctx.translate(0,79);
     const shape=o.faceShape||'soft';
     const hw=o.headWidth||1, hh=o.headHeight||1;
     ctx.save();ctx.translate(0,-81);ctx.scale(hw,hh);ctx.translate(0,81);
@@ -100,7 +100,7 @@
       ctx.moveTo(-19,-98);ctx.bezierCurveTo(-25,-92,-23,-73,-16,-64);ctx.bezierCurveTo(-8,-55,8,-55,16,-64);ctx.bezierCurveTo(23,-73,25,-92,19,-98);ctx.bezierCurveTo(9,-106,-9,-106,-19,-98);
     }
     ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(77,45,35,.48)';ctx.lineWidth=1.1;ctx.stroke();
-    ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(-20,-79,4,5,0,0,Math.PI*2);ctx.ellipse(20,-79,4,5,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=skin;ctx.beginPath();if(o.facing==='side'){ctx.ellipse(19,-79,3.4,4.5,0,0,Math.PI*2);}else{ctx.ellipse(-20,-79,4,5,0,0,Math.PI*2);ctx.ellipse(20,-79,4,5,0,0,Math.PI*2);}ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.ellipse(-8,-91,5,8,-.3,0,Math.PI*2);ctx.fill();
     ctx.restore();
     // Natural hair system: a continuous scalp cap first, then connected locks and strand detail.
@@ -199,7 +199,7 @@
     if(o.hat){ctx.fillStyle=o.hatColor||'#d7aa65';ctx.beginPath();ctx.ellipse(0,-101,23,5,0,0,Math.PI*2);ctx.fill();G.rr(ctx,-13,-114,26,14,5);ctx.fill();ctx.fillStyle=o.hatBand||'#f8e7bd';ctx.fillRect(-12,-105,24,3);}
     if(o.chefHat){fillRound(-12,-102,24,9,3,'#fff');ctx.beginPath();ctx.arc(-7,-102,7,0,Math.PI*2);ctx.arc(7,-102,7,0,Math.PI*2);ctx.arc(0,-108,8,0,Math.PI*2);ctx.fill();}
     ctx.restore(); // end independently animated hair group
-    if(o.glasses){ctx.strokeStyle=o.glassesColor||'#344054';ctx.lineWidth=1.7;if(o.facing==='side'){G.rr(ctx,5,-83,12,9,3);ctx.stroke();}else{G.rr(ctx,-14,-83,12,9,3);ctx.stroke();G.rr(ctx,2,-83,12,9,3);ctx.stroke();line(-2,-79,2,-79);}}
+    if(o.glasses){ctx.strokeStyle=o.glassesColor||'#344054';ctx.lineWidth=1.5;if(o.facing==='side'){G.rr(ctx,5,-83,8,7,2.5);ctx.stroke();}else{G.rr(ctx,-14,-83,12,9,3);ctx.stroke();G.rr(ctx,2,-83,12,9,3);ctx.stroke();line(-2,-79,2,-79);}}
     // Truly different eye construction for every character, including lids and iris proportions.
     const style=o.eyeStyle||'soft', eyeY=style==='sleepy'?-78:-79;
     const blink=Math.pow(Math.max(0,Math.sin(phase*1.73+(o.seed||0)*2.1)),34);
@@ -236,6 +236,7 @@
     // Direction-aware faces: a true side profile or back view while walking.
     if(true){
       if(o.facing==='side'){
+        ctx.save();ctx.translate(6,-79);ctx.scale(.62,.76);ctx.translate(-6,79);
         if(style==='smile'){ctx.strokeStyle=hair;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(4,-78);ctx.quadraticCurveTo(10,-73,14,-78);ctx.stroke();}
         else drawEye(7,1);
         ctx.strokeStyle=o.browColor||hair;ctx.lineWidth=2;
@@ -243,6 +244,7 @@
         ctx.fillStyle='rgba(244,114,182,.28)';ctx.beginPath();ctx.ellipse(10,-70,3.2,2.1,0,0,Math.PI*2);ctx.fill();
         ctx.fillStyle=skin;ctx.beginPath();ctx.moveTo(15,-75);ctx.quadraticCurveTo(22,-72,16,-68);ctx.quadraticCurveTo(14,-70,15,-75);ctx.fill();
         ctx.strokeStyle='#984d55';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(10,-65);ctx.quadraticCurveTo(14,-62,17,-65);ctx.stroke();
+        ctx.restore();
       }else{
         if(style==='smile'){ctx.strokeStyle=hair;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-13,-78);ctx.quadraticCurveTo(-7,-72,-1,-78);ctx.moveTo(1,-78);ctx.quadraticCurveTo(7,-72,13,-78);ctx.stroke();}
         else{drawEye(-7,-1);drawEye(7,1);}

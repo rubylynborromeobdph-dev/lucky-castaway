@@ -601,6 +601,8 @@
     drawIslandPath([[9,8],[7,9],[5,11],[3,13],[3,15],[4,18]],16);
     // A coastal lane leads to the fishing dock and beach activity area.
     drawIslandPath([[10,9],[12,11],[13,13],[12,15],[10,17],[7,18],[4,18],[1,18]],16);
+    // A short eastern boardwalk spur reaches the reversed-L fishing pier.
+    drawIslandPath([[10,9],[12,8],[14,7],[16,6],[18,4]],16);
 
     // Timber fence around the rectangular crop district, matching the clear
     // farm-zone boundaries in the reference screenshots.

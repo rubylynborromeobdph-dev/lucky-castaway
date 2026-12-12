@@ -49,7 +49,7 @@
     const c = Cafe.chef;
     if (!c.init) { c.x=c.tx=L.stoves[0].x; c.y=c.ty=L.chefY+34; c.init=true; }
     const dx=c.tx-c.x,dy=c.ty-c.y,dist=Math.hypot(dx,dy);
-    if(dist>2){const step=Math.min(dist,260*dt);c.x+=dx/dist*step;c.y+=dy/dist*step;c.walk+=dt*2.5;if(Math.abs(dx)>1)c.look=dx>=0?1:-1;}else{c.walk=0;c.x=c.tx;c.y=c.ty;}
+    if(dist>2){const step=Math.min(dist,260*dt);c.x+=dx/dist*step;c.y+=dy/dist*step;c.walk+=dt*2.5;if(Math.abs(dx)>1)c.look=dx>=0?1:-1;c.facing=Math.abs(dx)>Math.abs(dy)*1.15?'side':dy<0?'back':'front';}else{c.walk=0;c.x=c.tx;c.y=c.ty;}
 
     // spawn customers
     // Sanitize legacy or interrupted-session values so a bad timer can never
@@ -89,7 +89,7 @@
         const tx = k.state === 'in' ? seat.x : L.door.x, ty = k.state === 'in' ? seat.y : L.door.y;
         const dx = tx - k.x, dy = ty - k.y, d = Math.hypot(dx, dy);
         if (d < 3) { if (k.state === 'in') { k.state = 'wait'; k.walk = 0; } else { if (Cafe.waiter && Cafe.waiter.target === k) Cafe.waiter.target = null; Cafe.customers.splice(i, 1); continue; } }
-        else { const sp = Math.min(d, 150 * dt); k.x += (dx / d) * sp; k.y += (dy / d) * sp; k.walk += dt * 2; k.dir = dx >= 0 ? 1 : -1; }
+        else { const sp = Math.min(d, 150 * dt); k.x += (dx / d) * sp; k.y += (dy / d) * sp; k.walk += dt * 2; k.dir = dx >= 0 ? 1 : -1; k.facing = Math.abs(dx)>Math.abs(dy)*1.15?'side':dy<0?'back':'front'; }
       } else if (k.state === 'wait') {
         k.patience -= dt;
         if (k.patience <= 0) { k.state = 'out'; k.angry = 3; }
@@ -218,9 +218,14 @@
     G.drawEmoji(ctx,'🌴',L.W*.84,L.wallY*.55,66,{flip:true,rot:-Math.sin(t*1.2+1)*0.035});
     // Stainless wash-up station and a cheerful self-service vending machine.
     // These sit against the back garden rail, clear of the cooking line.
-    const sinkX=L.portrait?104:535, sinkY=L.portrait?128:112;
+    const sinkX=L.portrait?104:535, sinkY=175;
     ctx.save();
-    ctx.fillStyle='rgba(45,35,24,.2)';ctx.beginPath();ctx.ellipse(sinkX,sinkY+27,47,9,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(45,35,24,.22)';ctx.beginPath();ctx.ellipse(sinkX,sinkY+32,48,10,0,0,Math.PI*2);ctx.fill();
+    // A solid cabinet and feet connect the wash basin to the café floor.
+    const cabinet=ctx.createLinearGradient(sinkX-34,sinkY+3,sinkX+34,sinkY+29);cabinet.addColorStop(0,'#f2eee2');cabinet.addColorStop(.55,'#c8d1c9');cabinet.addColorStop(1,'#7d9691');
+    ctx.fillStyle=cabinet;G.rr(ctx,sinkX-34,sinkY+1,68,27,4);ctx.fill();
+    ctx.strokeStyle='rgba(71,94,87,.6)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(sinkX,sinkY+4);ctx.lineTo(sinkX,sinkY+26);ctx.stroke();
+    ctx.fillStyle='#526b67';ctx.fillRect(sinkX-28,sinkY+26,6,5);ctx.fillRect(sinkX+22,sinkY+26,6,5);
     const sinkMetal=ctx.createLinearGradient(sinkX-38,sinkY-22,sinkX+38,sinkY+22);sinkMetal.addColorStop(0,'#f5f6ed');sinkMetal.addColorStop(.5,'#aab9b7');sinkMetal.addColorStop(1,'#6c8584');
     ctx.fillStyle=sinkMetal;G.rr(ctx,sinkX-40,sinkY-25,80,48,7);ctx.fill();
     ctx.fillStyle='#607d7b';G.rr(ctx,sinkX-28,sinkY-17,56,27,9);ctx.fill();
@@ -229,8 +234,9 @@
     ctx.strokeStyle='rgba(175,245,239,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sinkX+13,sinkY-40);ctx.lineTo(sinkX+13,sinkY-29);ctx.stroke();
     ctx.fillStyle='#f8faf8';ctx.font='700 9px system-ui';ctx.textAlign='center';ctx.fillText('WASH',sinkX,sinkY+38);
     // compact pastel vending machine with a glass display and illuminated buttons
-    const vmX=L.portrait?382:850,vmY=L.portrait?120:112;
-    ctx.fillStyle='rgba(35,35,30,.2)';ctx.beginPath();ctx.ellipse(vmX,vmY+53,31,8,0,0,Math.PI*2);ctx.fill();
+    const vmX=L.portrait?382:850,vmY=L.portrait?210:260;
+    ctx.fillStyle='rgba(35,35,30,.22)';ctx.beginPath();ctx.ellipse(vmX,vmY+55,32,9,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#8c6251';G.rr(ctx,vmX-22,vmY+47,44,7,2);ctx.fill();
     const vm=ctx.createLinearGradient(vmX-27,vmY-50,vmX+27,vmY+48);vm.addColorStop(0,'#fff0dc');vm.addColorStop(.55,'#f7b6a8');vm.addColorStop(1,'#df7e83');
     ctx.fillStyle=vm;G.rr(ctx,vmX-27,vmY-50,54,100,8);ctx.fill();
     ctx.fillStyle='#315b66';G.rr(ctx,vmX-20,vmY-42,40,58,5);ctx.fill();
@@ -366,7 +372,7 @@
     const chopping = c.action === 'chop';
     const work = Math.sin(t * (chopping ? 14 : 8)) * (chopping ? .42 : .2);
     const chefBaseY=c.y==null?L.chefY+34:c.y;
-    G.drawPerson(ctx, c.x, chefBaseY, 0.85, G.playerLook({ chefHat: true, apron: true, walk: c.walk, look: c.look, t,
+    G.drawPerson(ctx, c.x, chefBaseY, 0.85, G.playerLook({ chefHat: true, apron: true, walk: c.walk, look: c.look, facing: c.facing || 'front', t,
       armL: c.walk ? null : chopping ? 1.05 + Math.max(0, work) : 1.4 + work,
       armR: c.walk ? null : chopping ? 1.8 - Math.max(0, work) : 1.4 - work }));
     // The chef switches between a chopping knife and a wooden spoon.
@@ -458,7 +464,7 @@
   function drawCustomer(ctx, k, t) {
     const seated = k.state === 'wait' || k.state === 'eat';
     const look = Object.assign({}, k.look, {
-      walk: seated ? 0 : k.walk, look: seated ? (k.side ? -1 : 1) : k.dir || -1, t, sit: seated,
+      walk: seated ? 0 : k.walk, look: seated ? (k.side ? -1 : 1) : k.dir || -1, facing: seated ? 'front' : k.facing || 'front', t, sit: seated,
       mood: k.angry ? 'angry' : k.happy || k.state === 'eat' ? 'joy' : k.state === 'wait' && k.patience < 20 ? 'sad' : 'happy',
       wave: k.state === 'wait' && Math.sin(t * 1.15 + k.ti + k.side) > 0.35,
       seed: k.ti * 1.7 + k.side * 2.4,

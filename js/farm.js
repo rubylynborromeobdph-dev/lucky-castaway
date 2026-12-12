@@ -1215,7 +1215,8 @@
   }
   function drawFishingPier(ctx,p,z,t,alpha=1){
     ctx.save();ctx.globalAlpha*=alpha;
-    const waterX=p.x-42*z,waterY=p.y-10*z,landX=p.x+72*z,landY=p.y+34*z;
+    // Extend the pier well beyond the shoreline so it reads as a proper fishing jetty.
+    const waterX=p.x-142*z,waterY=p.y-27*z,landX=p.x+72*z,landY=p.y+34*z;
     const dx=landX-waterX,dy=landY-waterY,len=Math.hypot(dx,dy);
     const point=(q,side=0)=>({x:landX-dx*q+(-dy/len)*side*11*z,y:landY-dy*q+(dx/len)*side*11*z});
     // Boat sits in the water beside the jetty, behind the timber structure.
@@ -1229,25 +1230,30 @@
     ctx.restore();
     // Soft wake and gentle rings keep the boat connected to the water.
     for(let q=0;q<3;q++){ctx.strokeStyle='rgba(225,250,246,'+(.32-q*.07)+')';ctx.lineWidth=1.3*z;ctx.beginPath();ctx.ellipse(bx-5*z,by+12*z,25*z+q*9*z,4*z+q*z,0,0,Math.PI*2);ctx.stroke();}
-    // A short, broad weathered boardwalk, with a shadowed underside and warm planks.
-    ctx.lineCap='round';ctx.strokeStyle='rgba(47,38,27,.25)';ctx.lineWidth=31*z;ctx.beginPath();ctx.moveTo(landX,landY+5*z);ctx.lineTo(waterX,waterY+5*z);ctx.stroke();
-    ctx.strokeStyle='#69462d';ctx.lineWidth=27*z;ctx.beginPath();ctx.moveTo(landX,landY);ctx.lineTo(waterX,waterY);ctx.stroke();
-    ctx.strokeStyle='#bd8750';ctx.lineWidth=22*z;ctx.beginPath();ctx.moveTo(landX,landY-2*z);ctx.lineTo(waterX,waterY-2*z);ctx.stroke();
-    ctx.strokeStyle='rgba(255,220,166,.48)';ctx.lineWidth=1.2*z;
-    for(let q=0;q<=9;q++){const pt=point(q/9);ctx.beginPath();ctx.moveTo(pt.x-8*z,pt.y-7*z);ctx.lineTo(pt.x+8*z,pt.y+7*z);ctx.stroke();}
-    // A few sturdy mooring posts instead of a crowded railing.
-    for(const q of [0,.28,.58,.88])for(const side of [-1,1]){
-      const pt=point(q,side);ctx.strokeStyle='#55371f';ctx.lineWidth=4*z;ctx.beginPath();ctx.moveTo(pt.x,pt.y+8*z);ctx.lineTo(pt.x,pt.y-8*z);ctx.stroke();
+    // Long, straight-sided timber pier with a squared-off rectangular head.
+    ctx.lineCap='butt';
+    ctx.fillStyle='rgba(25,39,34,.24)';ctx.beginPath();ctx.moveTo(point(0,-1.55).x,point(0,-1.55).y+7*z);ctx.lineTo(point(1.12,-1.55).x,point(1.12,-1.55).y+7*z);ctx.lineTo(point(1.12,1.55).x,point(1.12,1.55).y+7*z);ctx.lineTo(point(0,1.55).x,point(0,1.55).y+7*z);ctx.closePath();ctx.fill();
+    const deck=(q0,q1,halfWidth,fill)=>{const a=point(q0,-halfWidth),b=point(q1,-halfWidth),c=point(q1,halfWidth),d=point(q0,halfWidth);ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fill();};
+    deck(-.015,1.12,1.42,'#69462d');
+    deck(-.015,1.12,1.22,'#bd8750');
+    // Individual cross-planks make the long walkway read as timber, not a narrow strip.
+    ctx.strokeStyle='rgba(255,220,166,.52)';ctx.lineWidth=1.25*z;
+    for(let q=0;q<=18;q++){const pt=point(q/18*1.12);const a=point(q/18*1.12,-1.18),b=point(q/18*1.12,1.18);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+    // Mooring posts are kept along the sides, clear of the walking surface.
+    for(const q of [0,.24,.48,.72,.94])for(const side of [-1,1]){
+      const pt=point(q,side*1.48);ctx.strokeStyle='#55371f';ctx.lineWidth=4*z;ctx.beginPath();ctx.moveTo(pt.x,pt.y+8*z);ctx.lineTo(pt.x,pt.y-8*z);ctx.stroke();
       ctx.fillStyle='#d6a56b';ctx.beginPath();ctx.ellipse(pt.x,pt.y-9*z,3*z,2*z,0,0,Math.PI*2);ctx.fill();
     }
-    // Rounded landing deck with a clean rope ring and a simple ladder.
-    ctx.fillStyle='#57391f';ctx.beginPath();ctx.ellipse(waterX,waterY-2*z,31*z,22*z,-.36,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#d2a16a';ctx.beginPath();ctx.ellipse(waterX,waterY-5*z,27*z,18*z,-.36,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='rgba(255,231,190,.7)';ctx.lineWidth=1.5*z;ctx.beginPath();ctx.ellipse(waterX,waterY-5*z,22*z,14*z,-.36,0,Math.PI*2);ctx.stroke();
-    ctx.strokeStyle='#f7f0dd';ctx.lineWidth=4*z;ctx.beginPath();ctx.arc(waterX+12*z,waterY-10*z,6*z,0,Math.PI*2);ctx.stroke();
-    ctx.strokeStyle='#e45b4f';ctx.lineWidth=2*z;ctx.beginPath();ctx.arc(waterX+12*z,waterY-10*z,6*z,.4,2.5);ctx.stroke();
+    // Square terminal platform: straight edges and visible board seams, no rounded spoon tip.
+    deck(.88,1.22,1.72,'#57391f');
+    deck(.90,1.20,1.48,'#d2a16a');
+    ctx.strokeStyle='rgba(255,231,190,.72)';ctx.lineWidth=1.4*z;
+    const edgeA=point(.90,-1.48),edgeB=point(1.20,-1.48),edgeC=point(1.20,1.48),edgeD=point(.90,1.48);
+    ctx.beginPath();ctx.moveTo(edgeA.x,edgeA.y);ctx.lineTo(edgeB.x,edgeB.y);ctx.lineTo(edgeC.x,edgeC.y);ctx.lineTo(edgeD.x,edgeD.y);ctx.closePath();ctx.stroke();
+    for(const q of [1.00,1.10]){const a=point(q,-1.4),b=point(q,1.4);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+    // Simple side ladder at the outer end.
     ctx.strokeStyle='#795331';ctx.lineWidth=2*z;
-    for(let q=0;q<4;q++){ctx.beginPath();ctx.moveTo(waterX-22*z,waterY+10*z+q*5*z);ctx.lineTo(waterX-11*z,waterY+10*z+q*5*z);ctx.stroke();}
+    for(let q=0;q<4;q++){const a=point(1.17,-1.2),b=point(1.17,-.45);ctx.beginPath();ctx.moveTo(a.x,a.y+q*5*z);ctx.lineTo(b.x,b.y+q*5*z);ctx.stroke();}
     ctx.restore();return 48*z;
   }
 

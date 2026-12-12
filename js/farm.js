@@ -196,7 +196,7 @@
     if (avatar.tx != null) {
       const dx = avatar.tx - avatar.x, dy = avatar.ty - avatar.y, d = Math.hypot(dx, dy);
       if (d < 2) { avatar.tx = null; avatar.walk = 0; }
-      else { const sp = Math.min(d, 130 * dt); avatar.x += (dx / d) * sp; avatar.y += (dy / d) * sp; avatar.walk += dt * 2.2; avatar.look = dx >= 0 ? 1 : -1; avatar.facing = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'side' : 'front'; }
+      else { const sp = Math.min(d, 130 * dt); avatar.x += (dx / d) * sp; avatar.y += (dy / d) * sp; avatar.walk += dt * 2.2; avatar.look = dx >= 0 ? 1 : -1; avatar.facing = 'front'; }
     }
     walkers.forEach((v) => {
       const dx = v.tx - v.x, dy = v.ty - v.y, d = Math.hypot(dx, dy);
@@ -207,7 +207,7 @@
           if (Math.random() < 0.58) { v.emote = G.choice(['wave','heart','sparkle','thought']); v.emoteT = G.rand(1.1,2.0); }
           const [i, j] = G.choice(nearbyWalkable(v.x,v.y)); const p = iso(i, j); v.tx = p.x; v.ty = p.y; v.wait = G.rand(3, 7);
         }
-      } else { const targetSpeed = Math.min(48, d * 1.8); v.speed += (targetSpeed - v.speed) * Math.min(1, dt * 3.5); const sp = Math.min(d, v.speed * dt); v.x += (dx / d) * sp; v.y += (dy / d) * sp; v.walk += dt * (1.35 + v.speed * .012); v.look = dx >= 0 ? 1 : -1; v.facing = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'side' : 'front'; }
+      } else { const targetSpeed = Math.min(48, d * 1.8); v.speed += (targetSpeed - v.speed) * Math.min(1, dt * 3.5); const sp = Math.min(d, v.speed * dt); v.x += (dx / d) * sp; v.y += (dy / d) * sp; v.walk += dt * (1.35 + v.speed * .012); v.look = dx >= 0 ? 1 : -1; v.facing = 'front'; }
     });
     Farm.bubbles = Farm.bubbles.filter((b) => (b.t -= dt) > 0);
   };

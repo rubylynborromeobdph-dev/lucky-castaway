@@ -1463,7 +1463,7 @@
 
   function tapProducer(def) {
     const s = G.state, st = s.producers[def.id], now = G.now();
-    const p = Farm.toScreen(iso(def.tile[0], def.tile[1]).x, iso(def.tile[0], def.tile[1]).y);
+    const tile=producerTile(def);const p = Farm.toScreen(iso(tile[0], tile[1]).x, iso(tile[0], tile[1]).y);
     if (s.level < def.level) { G.sfx('error'); return G.ui.toast(`${def.name} unlocks at level ${def.level}`); }
     if (!st.owned) {
       const feedTxt = Object.keys(def.feed).length ? `Feed: ${Object.keys(def.feed).map((k) => def.feed[k] + ' ' + D.item(k).icon).join(' + ')}` : 'No feed needed';

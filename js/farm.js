@@ -77,7 +77,7 @@
   // people walking around the farm
   const avatar = { ...iso(7, 8.2), tx: null, ty: null, walk: 0, look: 1 };
   const V = D.villagers;
-  const walkers = Object.keys(V).map((id, k) => { const [i, j] = openWalkable()[(k * 7 + 3) % openWalkable().length]; const p = iso(i, j); return { id, x: p.x, y: p.y, tx: p.x, ty: p.y, walk: 0, speed: 0, look: 1, wait: k, emote: '', emoteT: 0, idleSeed: k * 2.37 }; });
+  const walkers = Object.keys(V).filter((id) => id !== 'tomas').map((id, k) => { const [i, j] = openWalkable()[(k * 7 + 3) % openWalkable().length]; const p = iso(i, j); return { id, x: p.x, y: p.y, tx: p.x, ty: p.y, walk: 0, speed: 0, look: 1, wait: k, emote: '', emoteT: 0, idleSeed: k * 2.37 }; });
   const villagerLines = {
     chief: ['The island is looking better every day!', 'Remember to check your tasks 📜', 'Our ancestors farmed this land for centuries.'],
     lola: ['My café needs fresh ingredients!', 'Customers love a full counter.', 'Cooking is just love you can eat!'],
@@ -1101,11 +1101,40 @@
           ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+r*.7,y-r*.3);ctx.stroke();
         });
         ctx.fillStyle='#f0b5ca';ctx.beginPath();ctx.arc(-92,17,3,0,Math.PI*2);ctx.fill();
+        // Romantic moonlit cove: flowering banks, paired lanterns and a small
+        // timber fishing nook that gives the lagoon its own second fishing spot.
+        [[-156,-72],[145,-72],[-144,73],[116,91]].forEach(([x,y],i)=>{
+          ctx.fillStyle='rgba(28,58,34,.2)';ctx.beginPath();ctx.ellipse(x,y+7,18,6,.1,0,Math.PI*2);ctx.fill();
+          for(let n=0;n<4;n++){const a=n*Math.PI/2+i*.3;ctx.fillStyle=['#d98da8','#f0c6a1','#e7a4c2','#f7d58b'][n];ctx.beginPath();ctx.arc(x+Math.cos(a)*6,y+Math.sin(a)*4,3.2,0,Math.PI*2);ctx.fill();}
+          ctx.fillStyle='#4b8548';ctx.beginPath();ctx.ellipse(x,y+3,7,4,0,0,Math.PI*2);ctx.fill();
+        });
+        // Tiny lantern posts cast warm pools over the waterline.
+        [[-172,-55],[164,55]].forEach(([x,y],i)=>{
+          ctx.strokeStyle='#68472e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+10);ctx.lineTo(x,y-18);ctx.stroke();
+          ctx.fillStyle='rgba(255,193,112,.16)';ctx.beginPath();ctx.arc(x,y-20,17,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle='#ffe3a1';G.rr(ctx,x-4,y-25,8,10,2);ctx.fill();
+          ctx.fillStyle='rgba(255,241,194,.8)';ctx.beginPath();ctx.arc(x,y-20,2,0,Math.PI*2);ctx.fill();
+        });
+        // A short rectangular fishing deck rests on the eastern bank.
+        ctx.fillStyle='rgba(25,39,34,.25)';ctx.fillRect(112,2,70,19);
+        ctx.fillStyle='#704a2c';ctx.fillRect(108,-5,72,18);
+        ctx.fillStyle='#c18b56';ctx.fillRect(111,-3,66,13);
+        ctx.strokeStyle='rgba(255,229,190,.62)';ctx.lineWidth=1;
+        for(let q=0;q<5;q++){ctx.beginPath();ctx.moveTo(116+q*13,-3);ctx.lineTo(116+q*13,10);ctx.stroke();}
+        for(const x of [112,176]){ctx.fillStyle='#51351f';ctx.fillRect(x,-10,4,20);ctx.fillStyle='#ffe2a0';ctx.beginPath();ctx.arc(x+2,-12,2,0,Math.PI*2);ctx.fill();}
+        const mei=D.villagers.mei;
+        G.drawPerson(ctx,145,0,.42,{gender:'female',skin:mei.skin,shirt:mei.shirt,hair:mei.hair,facing:'front',t,seed:5.2,mood:'happy',armR:1.8+Math.sin(t*1.5)*.12});
+        const rodX=129,rodY=-39,bobX=193+Math.sin(t*1.3)*4,bobY=28+Math.sin(t*2)*2;
+        ctx.strokeStyle='#65452f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(139,-28);ctx.quadraticCurveTo(132,-44,rodX,rodY);ctx.stroke();
+        ctx.strokeStyle='rgba(255,248,220,.85)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(rodX,rodY);ctx.quadraticCurveTo(166,-3,bobX,bobY);ctx.stroke();
+        ctx.fillStyle='#f28a9b';ctx.beginPath();ctx.arc(bobX,bobY,2.5,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(255,220,238,.12)';ctx.beginPath();ctx.ellipse(148,0,42,35,0,0,Math.PI*2);ctx.fill();
       }else{
         ctx.fillStyle='#477b43';pondPath(1.13);ctx.fill();
         G.drawEmoji(ctx,'🚧',0,0,22);
       }
       ctx.restore();
+      if(built){const ready=Number(s.lagoonFishingReadyAt)||0;label(ctx,G.now()>=ready?'🎣 Fish Here':'🎣 '+G.fmtTime((ready-G.now())/1000),p.x+145*z,p.y-43*z,z,'rgba(91,48,72,.88)');}
       label(ctx,built?'Fish Pond':'Restore Fish Pond',p.x,p.y+145*z,z);
     }
   }
@@ -1215,46 +1244,45 @@
   }
   function drawFishingPier(ctx,p,z,t,alpha=1){
     ctx.save();ctx.globalAlpha*=alpha;
-    // Extend the pier well beyond the shoreline so it reads as a proper fishing jetty.
-    const waterX=p.x-142*z,waterY=p.y-27*z,landX=p.x+72*z,landY=p.y+34*z;
-    const dx=landX-waterX,dy=landY-waterY,len=Math.hypot(dx,dy);
-    const point=(q,side=0)=>({x:landX-dx*q+(-dy/len)*side*11*z,y:landY-dy*q+(dx/len)*side*11*z});
-    // Boat sits in the water beside the jetty, behind the timber structure.
-    const bx=waterX-47*z+Math.sin(t*.8)*2*z,by=waterY+29*z+Math.sin(t*1.7)*2*z;
-    ctx.save();ctx.translate(bx,by);ctx.rotate(Math.sin(t*1.25)*.035);
-    ctx.fillStyle='rgba(16,48,54,.18)';ctx.beginPath();ctx.ellipse(0,12*z,34*z,5*z,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#573a27';ctx.beginPath();ctx.moveTo(-30*z,-2*z);ctx.quadraticCurveTo(-20*z,13*z,22*z,10*z);ctx.lineTo(34*z,-3*z);ctx.quadraticCurveTo(2*z,3*z,-30*z,-2*z);ctx.fill();
-    ctx.fillStyle='#c58b52';ctx.beginPath();ctx.moveTo(-22*z,-4*z);ctx.lineTo(23*z,-4*z);ctx.lineTo(15*z,5*z);ctx.lineTo(-15*z,5*z);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='#68472e';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(-2*z,-3*z);ctx.lineTo(-2*z,-22*z);ctx.stroke();
-    ctx.fillStyle='#fff0cf';ctx.beginPath();ctx.moveTo(0,-21*z);ctx.lineTo(13*z,-5*z);ctx.lineTo(0,-5*z);ctx.closePath();ctx.fill();
-    ctx.restore();
-    // Soft wake and gentle rings keep the boat connected to the water.
-    for(let q=0;q<3;q++){ctx.strokeStyle='rgba(225,250,246,'+(.32-q*.07)+')';ctx.lineWidth=1.3*z;ctx.beginPath();ctx.ellipse(bx-5*z,by+12*z,25*z+q*9*z,4*z+q*z,0,0,Math.PI*2);ctx.stroke();}
-    // Long, straight-sided timber pier with a squared-off rectangular head.
-    ctx.lineCap='butt';
-    ctx.fillStyle='rgba(25,39,34,.24)';ctx.beginPath();ctx.moveTo(point(0,-1.55).x,point(0,-1.55).y+7*z);ctx.lineTo(point(1.12,-1.55).x,point(1.12,-1.55).y+7*z);ctx.lineTo(point(1.12,1.55).x,point(1.12,1.55).y+7*z);ctx.lineTo(point(0,1.55).x,point(0,1.55).y+7*z);ctx.closePath();ctx.fill();
-    const deck=(q0,q1,halfWidth,fill)=>{const a=point(q0,-halfWidth),b=point(q1,-halfWidth),c=point(q1,halfWidth),d=point(q0,halfWidth);ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fill();};
-    deck(-.015,1.12,1.42,'#69462d');
-    deck(-.015,1.12,1.22,'#bd8750');
-    // Individual cross-planks make the long walkway read as timber, not a narrow strip.
-    ctx.strokeStyle='rgba(255,220,166,.52)';ctx.lineWidth=1.25*z;
-    for(let q=0;q<=18;q++){const pt=point(q/18*1.12);const a=point(q/18*1.12,-1.18),b=point(q/18*1.12,1.18);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-    // Mooring posts are kept along the sides, clear of the walking surface.
-    for(const q of [0,.24,.48,.72,.94])for(const side of [-1,1]){
-      const pt=point(q,side*1.48);ctx.strokeStyle='#55371f';ctx.lineWidth=4*z;ctx.beginPath();ctx.moveTo(pt.x,pt.y+8*z);ctx.lineTo(pt.x,pt.y-8*z);ctx.stroke();
-      ctx.fillStyle='#d6a56b';ctx.beginPath();ctx.ellipse(pt.x,pt.y-9*z,3*z,2*z,0,0,Math.PI*2);ctx.fill();
-    }
-    // Square terminal platform: straight edges and visible board seams, no rounded spoon tip.
-    deck(.88,1.22,1.72,'#57391f');
-    deck(.90,1.20,1.48,'#d2a16a');
-    ctx.strokeStyle='rgba(255,231,190,.72)';ctx.lineWidth=1.4*z;
-    const edgeA=point(.90,-1.48),edgeB=point(1.20,-1.48),edgeC=point(1.20,1.48),edgeD=point(.90,1.48);
-    ctx.beginPath();ctx.moveTo(edgeA.x,edgeA.y);ctx.lineTo(edgeB.x,edgeB.y);ctx.lineTo(edgeC.x,edgeC.y);ctx.lineTo(edgeD.x,edgeD.y);ctx.closePath();ctx.stroke();
-    for(const q of [1.00,1.10]){const a=point(q,-1.4),b=point(q,1.4);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-    // Simple side ladder at the outer end.
-    ctx.strokeStyle='#795331';ctx.lineWidth=2*z;
-    for(let q=0;q<4;q++){const a=point(1.17,-1.2),b=point(1.17,-.45);ctx.beginPath();ctx.moveTo(a.x,a.y+q*5*z);ctx.lineTo(b.x,b.y+q*5*z);ctx.stroke();}
-    ctx.restore();return 48*z;
+    // Reversed-L timber jetty: a shore-to-water approach turns into a long
+    // rectangular fishing platform, so the silhouette is unmistakable.
+    const land={x:p.x+66*z,y:p.y+31*z},elbow={x:p.x-34*z,y:p.y-15*z};
+    const end={x:p.x-164*z,y:p.y-15*z};
+    const quad=(a,b,w)=>{const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),nx=-dy/len*w,ny=dx/len*w;return [{x:a.x+nx,y:a.y+ny},{x:b.x+nx,y:b.y+ny},{x:b.x-nx,y:b.y-ny},{x:a.x-nx,y:a.y-ny}];};
+    const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.slice(1).forEach(q=>ctx.lineTo(q.x,q.y));ctx.closePath();ctx.fill();};
+    const approach=quad(land,elbow,12*z),arm=quad(elbow,end,16*z);
+    poly(approach.map(q=>({x:q.x,y:q.y+7*z})),'rgba(25,39,34,.25)');
+    poly(arm.map(q=>({x:q.x,y:q.y+7*z})),'rgba(25,39,34,.25)');
+    poly(approach,'#68452d');poly(arm,'#65432a');
+    poly(quad(land,elbow,10*z),'#bd8750');poly(quad(elbow,end,13.5*z),'#c08a51');
+    // Wider square fishing head at the end of the L.
+    const head=[{x:end.x-20*z,y:end.y-23*z},{x:end.x+31*z,y:end.y-23*z},{x:end.x+31*z,y:end.y+23*z},{x:end.x-20*z,y:end.y+23*z}];
+    poly(head.map(q=>({x:q.x,y:q.y+6*z})),'rgba(28,42,34,.25)');poly(head,'#69452b');
+    const inner=head.map(q=>({x:end.x+(q.x-end.x)*.88,y:end.y+(q.y-end.y)*.82}));
+    poly(inner,'#d2a16a');
+    // Plank seams follow each leg and the rectangular head.
+    ctx.strokeStyle='rgba(255,229,190,.55)';ctx.lineWidth=1.15*z;
+    for(let n=1;n<13;n++){const u=n/13,x=elbow.x+(end.x-elbow.x)*u;ctx.beginPath();ctx.moveTo(x,end.y-12*z);ctx.lineTo(x,end.y+12*z);ctx.stroke();}
+    for(let n=1;n<7;n++){const u=n/7,x=land.x+(elbow.x-land.x)*u,y=land.y+(elbow.y-land.y)*u;ctx.beginPath();ctx.moveTo(x-10*z,y+10*z);ctx.lineTo(x+10*z,y-10*z);ctx.stroke();}
+    // Side posts, rope rails and warm dock lanterns.
+    const posts=[{x:elbow.x,y:elbow.y-15*z},{x:elbow.x,y:elbow.y+15*z},{x:end.x-10*z,y:end.y-20*z},{x:end.x-10*z,y:end.y+20*z},{x:end.x+23*z,y:end.y-20*z},{x:end.x+23*z,y:end.y+20*z}];
+    posts.forEach((q,i)=>{ctx.strokeStyle='#51351f';ctx.lineWidth=4*z;ctx.beginPath();ctx.moveTo(q.x,q.y+3*z);ctx.lineTo(q.x,q.y-13*z);ctx.stroke();ctx.fillStyle='#d5a36b';ctx.beginPath();ctx.arc(q.x,q.y-14*z,2.8*z,0,Math.PI*2);ctx.fill();if(i===2||i===4){ctx.fillStyle='rgba(255,199,111,.16)';ctx.beginPath();ctx.arc(q.x,q.y-18*z,12*z,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffe2a0';ctx.beginPath();ctx.arc(q.x,q.y-18*z,2.2*z,0,Math.PI*2);ctx.fill();}});
+    // Tomas is always visibly fishing here, with a moving line and bobber.
+    const V=D.villagers.tomas,fx=end.x+3*z,fy=end.y-8*z;
+    G.drawPerson(ctx,fx,fy,.47*z,{gender:'male',skin:V.skin,shirt:V.shirt,hair:V.hair,beard:true,hat:true,hatColor:V.hatColor,bandana:V.bandana,facing:'front',t,seed:8.4,mood:'happy',armR:1.7+Math.sin(t*1.7)*.12});
+    const tipX=fx-22*z,tipY=fy-58*z;
+    ctx.strokeStyle='#553c2a';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(fx-5*z,fy-39*z);ctx.quadraticCurveTo(fx-17*z,fy-49*z,tipX,tipY);ctx.stroke();
+    const bobX=tipX-34*z+Math.sin(t*1.2)*5*z,bobY=tipY+34*z+Math.sin(t*2.1)*2*z;
+    ctx.strokeStyle='rgba(255,247,219,.8)';ctx.lineWidth=1*z;ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.quadraticCurveTo(tipX-14*z,tipY+16*z,bobX,bobY);ctx.stroke();
+    ctx.fillStyle='#f36f78';ctx.beginPath();ctx.ellipse(bobX,bobY,3*z,2*z,0,0,Math.PI*2);ctx.fill();
+    // Gentle water rings around the float.
+    ctx.strokeStyle='rgba(229,255,249,.65)';ctx.lineWidth=1*z;ctx.beginPath();ctx.ellipse(bobX,bobY+4*z,10*z+Math.sin(t*2)*2*z,2.5*z,0,0,Math.PI*2);ctx.stroke();
+    // A small moored skiff sits beside the outer arm.
+    const bx=p.x-112*z,by=p.y+33*z+Math.sin(t*1.7)*2*z;
+    ctx.fillStyle='rgba(16,48,54,.18)';ctx.beginPath();ctx.ellipse(bx,by+8*z,27*z,4*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#573a27';ctx.beginPath();ctx.moveTo(bx-26*z,by-2*z);ctx.quadraticCurveTo(bx-16*z,by+11*z,bx+20*z,by+9*z);ctx.lineTo(bx+29*z,by-3*z);ctx.quadraticCurveTo(bx+2*z,by+2*z,bx-26*z,by-2*z);ctx.fill();
+    ctx.fillStyle='#c58b52';ctx.beginPath();ctx.moveTo(bx-18*z,by-4*z);ctx.lineTo(bx+20*z,by-4*z);ctx.lineTo(bx+13*z,by+4*z);ctx.lineTo(bx-13*z,by+4*z);ctx.closePath();ctx.fill();
+    ctx.restore();return 88*z;
   }
 
   // Open-air animal paddocks replace decorative houses. Individual rails and posts
@@ -1385,6 +1413,11 @@
       walkTo(plotI, plotJ);
       return tapPlot(plotHit.idx, sx, sy);
     }
+    // The lagoon's eastern deck is a second, independent fishing spot.
+    if(s.aqua.built){
+      const ab=buildings.find(b=>b.id==='aqua'),[ai,aj]=buildingTile(ab),ap=Farm.toScreen(iso(ai,aj).x,iso(ai,aj).y);
+      if(Math.abs(sx-(ap.x+145*z))<38*z&&Math.abs(sy-(ap.y-1*z))<34*z)return tapLagoonFishing(ap.x+145*z,ap.y-1*z);
+    }
     // villagers first (they are on top)
     for (const v of walkers) {
       const p = Farm.toScreen(v.x, v.y);
@@ -1497,6 +1530,17 @@
       return;
     }
     G.ui.timerModal(def.icon, def.name, st.t, () => { st.t = G.now(); });
+  }
+
+  function tapLagoonFishing(x,y){
+    const s=G.state,now=G.now(),ready=Number(s.lagoonFishingReadyAt)||0;
+    if(now<ready){G.ui.toast('Mei is waiting for the next catch. '+G.fmtTime((ready-now)/1000)+' 🎣');return;}
+    const amount=2+Math.floor(Math.random()*2);
+    s.lagoonFishingReadyAt=now+30000;
+    G.addItem('fish',amount);G.track('collect','fish',amount);
+    const coins=12+amount*4;G.addCoins(coins);G.addXP(6);
+    G.fx.burst(x,y-24,'🐟',7,24);G.fx.float(x,y-48,'+'+amount+' 🐟  +'+coins+' 🪙','#fff2b8',15);
+    G.sfx('catch');G.save();G.ui.toast('Mei helped you land '+amount+' lagoon fish! +'+coins+' coins ✨');
   }
 
   function tapBuilding(b) {

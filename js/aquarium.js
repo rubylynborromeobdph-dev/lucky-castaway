@@ -178,7 +178,7 @@
     }
   };
   function collect(f, r) {
-    const amt = f.coin;
+    const amt = Math.max(1, Math.round(f.coin * 1.5));
     f.coin = 0;
     f.nextCoin = G.now() + D.fishType(f.id).interval * 1000;
     G.addCoins(amt);

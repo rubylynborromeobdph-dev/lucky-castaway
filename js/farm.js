@@ -535,6 +535,14 @@
             const bx = p.x + (blade - 1.5) * 2.3*z + sway;
             ctx.beginPath(); ctx.moveTo(bx, p.y + 4*z); ctx.quadraticCurveTo(bx - 2*z, p.y - 2*z, bx + (blade-1.5)*2*z, p.y - (5 + (seed%3)*1.8)*z); ctx.stroke();
           }
+          // Tiny wildflowers grow naturally between the grass tufts.
+          if (!occ[key(i,j)] && seed % 4 === 1) {
+            const fx=p.x+(seed%3-1)*5*z, fy=p.y+1*z+Math.sin(t*.8+i+j)*.5*z;
+            const petals=['#fff1cf','#f8c7d8','#f6dc87'][(i+j)%3];
+            ctx.save();ctx.globalAlpha=.86;ctx.fillStyle=petals;
+            for(let petal=0;petal<5;petal++){const a=petal*Math.PI*2/5;ctx.beginPath();ctx.ellipse(fx+Math.cos(a)*2.1*z,fy+Math.sin(a)*1.8*z,1.7*z,1.1*z,a,0,Math.PI*2);ctx.fill();}
+            ctx.fillStyle='#e9ae45';ctx.beginPath();ctx.arc(fx,fy,1.1*z,0,Math.PI*2);ctx.fill();ctx.restore();
+          }
           ctx.restore();
         }
       } else if (seed < 7) {

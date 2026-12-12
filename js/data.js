@@ -168,7 +168,12 @@
     {id:'rockGarden',name:'Rock Garden',icon:'🪨',level:4,cost:180,size:24},
     {id:'gazebo',name:'Island Gazebo',icon:'🏡',level:8,cost:750,size:34},
     {id:'birdBath',name:'Bird Bath',icon:'🕊️',level:5,cost:230,size:24},
-    {id:'bougainvillea',name:'Bougainvillea',icon:'🌸',level:4,cost:145,size:24}
+    {id:'bougainvillea',name:'Bougainvillea',icon:'🌸',level:4,cost:145,size:24},
+    {id:'frangipaniTree',name:'Frangipani Tree',icon:'🌳',level:3,cost:210,size:34},
+    {id:'hibiscusTree',name:'Hibiscus Blossom Tree',icon:'🌺',level:5,cost:285,size:36},
+    {id:'floweringBush',name:'Flowering Garden Shrub',icon:'🌼',level:2,cost:95,size:25},
+    {id:'wildGrass',name:'Wild Meadow Grass',icon:'🌾',level:1,cost:55,size:23},
+    {id:'stoneBench',name:'Curved Stone Bench',icon:'🪑',level:4,cost:190,size:27}
   ];
   D.tankCap = [5, 8, 12, 16, 20];
   D.tankCost = [0, 500, 1500, 4000, 9000];

@@ -171,6 +171,38 @@
         layer.beginPath();
         layer.ellipse(p.x, p.y, hw * 1.7, hh * 2.05, 0, 0, Math.PI * 2);
         layer.fill();
+
+        // Hand-placed-looking island detail: pebble clusters along the beach,
+        // tiny grass tufts in clearings, and broad leaf shadows in the garden.
+        const seedA = (i * 73 + j * 41) % 97;
+        const seedB = (i * 29 + j * 61) % 89;
+        if (k === 'sand') {
+          for (let n = 0; n < 3; n++) {
+            const ox = ((seedA + n * 17) % 31 - 15) * z;
+            const oy = ((seedB + n * 11) % 13 - 6) * z;
+            layer.fillStyle = n === 1 ? 'rgba(255,247,218,.5)' : 'rgba(151,119,77,.24)';
+            layer.beginPath();
+            layer.ellipse(p.x + ox, p.y + oy, (1.7 + n * .35) * z, (1 + n * .2) * z, .35, 0, Math.PI * 2);
+            layer.fill();
+          }
+        } else if (seedA % 3 !== 0) {
+          const gx = p.x + (seedA % 21 - 10) * z;
+          const gy = p.y + (seedB % 11 - 5) * z;
+          layer.strokeStyle = 'rgba(35,82,43,.42)';
+          layer.lineWidth = Math.max(.7, 1.1 * z);
+          layer.lineCap = 'round';
+          layer.beginPath();
+          layer.moveTo(gx, gy + 2 * z);
+          layer.quadraticCurveTo(gx - 3 * z, gy - 3 * z, gx - 4 * z, gy - 5 * z);
+          layer.moveTo(gx, gy + 2 * z);
+          layer.quadraticCurveTo(gx + 2 * z, gy - 4 * z, gx + 4 * z, gy - 5 * z);
+          layer.stroke();
+          layer.fillStyle = 'rgba(225,231,151,.3)';
+          layer.beginPath();
+          layer.ellipse(gx - 4 * z, gy - 4 * z, 2.1 * z, .8 * z, -.5, 0, Math.PI * 2);
+          layer.ellipse(gx + 4 * z, gy - 4 * z, 2.1 * z, .8 * z, .5, 0, Math.PI * 2);
+          layer.fill();
+        }
       }
       groundWashKey = key;
     }

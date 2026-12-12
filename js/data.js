@@ -55,7 +55,7 @@
   D.producers = [
     { id: 'coop', name: 'Chicken Coop', icon: '🐔', product: 'egg', level: 2, cost: 100, feed: { wheat: 2 }, time: 60, yield: 2, xp: 3, wall: '#f5d0a9', roof: '#dc2626', tile: [14, 5] },
     { id: 'mangoTree', name: 'Mango Tree', icon: '🥭', product: 'mango', level: 2, cost: 180, feed: {}, time: 120, yield: 3, xp: 4, type: 'fruitTree', tile: [15, 7] },
-    { id: 'dock', name: 'Fishing Dock', icon: '🎣', product: 'fish', level: 3, cost: 160, feed: {}, time: 60, yield: 3, xp: 8, wall: '#a16207', roof: '#0ea5e9', tile: [0, 18] },
+    { id: 'dock', name: 'Fishing Dock', icon: '🎣', product: 'fish', level: 3, cost: 160, feed: {}, time: 60, yield: 3, xp: 8, wall: '#a16207', roof: '#0ea5e9', tile: [18, 4] },
     { id: 'barn', name: 'Cow Barn', icon: '🐄', product: 'milk', level: 4, cost: 300, feed: { corn: 1 }, time: 120, yield: 2, xp: 5, wall: '#fef3c7', roof: '#b91c1c', tile: [3, 3] },
     { id: 'guavaTree', name: 'Guava Tree', icon: '🍈', product: 'guava', level: 5, cost: 420, feed: {}, time: 180, yield: 3, xp: 6, type: 'fruitTree', tile: [3, 14] },
     { id: 'hive', name: 'Bee Hive', icon: '🐝', product: 'honey', level: 6, cost: 500, feed: { strawberry: 1 }, time: 180, yield: 2, xp: 6, wall: '#fbbf24', roof: '#92400e', tile: [4, 18] },

@@ -23,6 +23,7 @@
       cafe: { built: false, stoves: [{ dish: null, t: 0 }], tables: 2, counter: {}, waiter: false },
       aqua: { built: false, cap: 0, fish: [], decor: [] },
       islandDecorations: [],
+      islandLayout: { plots: {}, producers: {}, buildings: {}, palms: {} },
       decorInventory: {},
       quests: { active: [], done: [], gen: 0 },
       stats: {},
@@ -77,6 +78,8 @@
       s.player.unlockedCosmetics = Array.isArray(s.player.unlockedCosmetics) ? s.player.unlockedCosmetics : ['hair_swept','face_round','eyes_soft','iris_brown','mouth_smile','outfit_casual'];
       s.islandExpansions = Math.max(0, Math.min(4, Number(s.islandExpansions) || 0));
       s.islandDecorations = Array.isArray(s.islandDecorations) ? s.islandDecorations.filter(x=>x&&typeof x.id==='string'&&Number.isFinite(Number(x.i))&&Number.isFinite(Number(x.j))).map(x=>({id:x.id,i:Math.round(Number(x.i)),j:Math.round(Number(x.j))})) : [];
+      s.islandLayout = Object.assign({plots:{},producers:{},buildings:{},palms:{}},s.islandLayout||{});
+      ['plots','producers','buildings','palms'].forEach(group=>{if(!s.islandLayout[group]||typeof s.islandLayout[group]!=='object')s.islandLayout[group]={};Object.keys(s.islandLayout[group]).forEach(id=>{const p=s.islandLayout[group][id];if(!Array.isArray(p)||p.length<2||!Number.isFinite(Number(p[0]))||!Number.isFinite(Number(p[1])))delete s.islandLayout[group][id];else s.islandLayout[group][id]=[Math.round(Number(p[0])),Math.round(Number(p[1]))];});});
       s.decorInventory = s.decorInventory&&typeof s.decorInventory==='object'?s.decorInventory:{};
       Object.keys(s.decorInventory).forEach(id=>{s.decorInventory[id]=Math.max(0,Math.floor(Number(s.decorInventory[id])||0));});
       s.farmUpgrades = Object.assign({ irrigation: 0, compost: 0 }, s.farmUpgrades || {});

@@ -48,6 +48,13 @@
     { type: 'bld', id: 'cafe', i: 16, j: 4 },
     { type: 'bld', id: 'aqua', i: 18, j: 16 },
   ];
+  const basePlotTiles = plotTiles.map(p=>p.slice());
+  const layout=()=>{if(!G.state.islandLayout)G.state.islandLayout={plots:{},producers:{},buildings:{},palms:{}};return G.state.islandLayout;};
+  const plotTile=idx=>layout().plots[idx]||basePlotTiles[idx];
+  const producerTile=def=>layout().producers[def.id]||def.tile;
+  const buildingTile=b=>layout().buildings[b.id]||[b.i,b.j];
+  const palmTile=(pl,idx)=>layout().palms[idx]||[pl.i,pl.j];
+  const rebuildOcc=()=>{Object.keys(occ).forEach(k=>delete occ[k]);plotTiles.forEach((p,idx)=>{const [i,j]=plotTile(idx);occ[key(i,j)]={type:'plot',idx,i,j};});D.producers.forEach(p=>{const [i,j]=producerTile(p);occ[key(i,j)]={type:'prod',id:p.id,i,j};});buildings.forEach(b=>{const [i,j]=buildingTile(b);occ[key(i,j)]={type:'bld',id:b.id,i,j};});palms.forEach((p,idx)=>{const [i,j]=palmTile(p,idx);occ[key(i,j)]={type:'palm',i,j,idx};});};
   buildings.forEach((b) => (occ[key(b.i, b.j)] = b));
   // palms on free sand
   const rnd = G.seeded(42);
@@ -172,8 +179,16 @@
   }
 
   Farm.worldTile = (wx,wy) => { const i=(wy/(TH/2)+wx/(TW/2))/2+SHIFT,j=(wy/(TH/2)-wx/(TW/2))/2+SHIFT;return {i:Math.round(i),j:Math.round(j)}; };
+  Farm.editor={drag:null,preview:null};
+  const editorTile=o=>o.kind==='plot'?plotTile(o.idx):o.kind==='producer'?producerTile(D.prod(o.id)):o.kind==='building'?buildingTile(buildings.find(b=>b.id===o.id)):palmTile(palms[o.idx],o.idx);
+  Farm.editorDown=(sx,sy)=>{const tileWorld=Farm.toWorld(sx,sy),tile=Farm.worldTile(tileWorld.x,tileWorld.y),all=[];plotTiles.forEach((p,idx)=>all.push({kind:'plot',idx}));D.producers.forEach(p=>all.push({kind:'producer',id:p.id}));buildings.forEach(b=>all.push({kind:'building',id:b.id}));palms.forEach((p,idx)=>all.push({kind:'palm',idx}));let best=null,score=Infinity;all.forEach(o=>{const [i,j]=editorTile(o),q=Farm.toScreen(iso(i,j).x,iso(i,j).y),isTall=o.kind==='producer'||o.kind==='building'||o.kind==='palm';const dx=(sx-q.x)/(Farm.cam.zoom*(isTall?1.7:1)),dy=(sy-q.y)/(Farm.cam.zoom*(isTall?2.8:1));const d=Math.hypot(dx,dy);if(d<score){score=d;best=o;}});if(score>(best&&best.kind==='plot'?30:72))return false;Farm.editor.drag={...best,from:editorTile(best)};Farm.editor.preview=tile;return true;};
+  Farm.editorMove=(sx,sy)=>{if(!Farm.editor.drag)return;const w=Farm.toWorld(sx,sy);Farm.editor.preview=Farm.worldTile(w.x,w.y);};
+  Farm.editorUp=(sx,sy,moved)=>{const o=Farm.editor.drag;if(!o)return;Farm.editor.drag=null;if(!moved){Farm.editor.preview=null;return;}const w=Farm.toWorld(sx,sy),to=Farm.worldTile(w.x,w.y);if(to.i<0||to.j<0||to.i>=N||to.j>=N||!insideIsland(to.i,to.j,currentLevel())||kind[to.i][to.j]==='water'){Farm.editor.preview=null;G.ui.toast('Choose a clear spot on the island, not the water.');return;}const occupied=[];plotTiles.forEach((p,n)=>{if(o.kind!=='plot'||n!==o.idx)occupied.push(plotTile(n));});D.producers.forEach(p=>{if(o.kind!=='producer'||p.id!==o.id)occupied.push(producerTile(p));});buildings.forEach(b=>{if(o.kind!=='building'||b.id!==o.id)occupied.push(buildingTile(b));});palms.forEach((p,n)=>{if(o.kind!=='palm'||n!==o.idx)occupied.push(palmTile(p,n));});if(occupied.some(([i,j])=>i===to.i&&j===to.j)||G.state.islandDecorations.some(d=>d.i===to.i&&d.j===to.j)){Farm.editor.preview=null;G.ui.toast('That tile is occupied. Choose another spot.');return;}const L=layout();if(o.kind==='plot')L.plots[o.idx]=[to.i,to.j];else if(o.kind==='producer')L.producers[o.id]=[to.i,to.j];else if(o.kind==='building')L.buildings[o.id]=[to.i,to.j];else L.palms[o.idx]=[to.i,to.j];rebuildOcc();Farm.editor.preview=null;G.save();G.ui.refresh();G.sfx('tap');G.ui.toast('Moved and saved! ✨');};
+  Farm.editorDraw=(ctx,z)=>{const p=Farm.editor.preview;if(!p)return;const q=Farm.toScreen(iso(p.i,p.j).x,iso(p.i,p.j).y);ctx.save();ctx.strokeStyle='#fff2a8';ctx.lineWidth=2.5;ctx.fillStyle='rgba(255,235,150,.18)';ctx.beginPath();ctx.ellipse(q.x,q.y,27*z,16*z,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();};
   Farm.canPlaceDecoration = (i,j,ignoreIndex) => {
-    if(i<0||j<0||i>=N||j>=N||!insideIsland(i,j,currentLevel())||kind[i][j]==='water'||nearStructure(i,j)||plotSet.has(key(i,j)))return false;
+    const occupiedPlot=plotTiles.some((p,n)=>{const q=plotTile(n);return q[0]===i&&q[1]===j;});
+    const occupiedStructure=D.producers.some(p=>{const q=producerTile(p);return q[0]===i&&q[1]===j;})||buildings.some(b=>{const q=buildingTile(b);return q[0]===i&&q[1]===j;});
+    if(i<0||j<0||i>=N||j>=N||!insideIsland(i,j,currentLevel())||kind[i][j]==='water'||occupiedStructure||occupiedPlot)return false;
     if(!walkable.some(([x,y])=>x===i&&y===j))return false;
     return !G.state.islandDecorations.some((d,n)=>n!==ignoreIndex&&d.i===i&&d.j===j);
   };
@@ -250,6 +265,7 @@
   }
 
   Farm.draw = (ctx, w, h) => {
+    rebuildOcc();
     const s = G.state, z = Farm.cam.zoom, t = Farm.t, now = G.now();
     // ocean
     const g = ctx.createLinearGradient(0, 0, 0, h);
@@ -553,7 +569,7 @@
     }
 
     // plots (flat soil)
-    plotTiles.forEach(([i, j], idx) => {
+    plotTiles.forEach((base, idx) => { const [i,j]=plotTile(idx);
       if (!insideIsland(i,j,s.level)) return;
       const plot = s.plots[idx];
       const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
@@ -690,10 +706,10 @@
 
     // collect drawables
     const items = [];
-    plotTiles.forEach(([i, j], idx) => items.push({ d: i + j, f: () => drawPlot(ctx, idx, i, j, z, t, now) }));
-    D.producers.forEach((p) => items.push({ d: p.tile[0] + p.tile[1] + 0.1, f: () => drawProducer(ctx, p, z, t, now) }));
-    buildings.forEach((b) => items.push({ d: b.i + b.j + 0.1, f: () => drawBuilding(ctx, b, z, t) }));
-    palms.forEach((pl) => { if (insideIsland(pl.i,pl.j,s.level)) items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); ctx.save(); ctx.fillStyle = 'rgba(30,55,25,.18)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 3*z, 17*z*pl.s, 6*z*pl.s, 0, 0, Math.PI*2); ctx.fill(); ctx.restore(); G.drawPalm(ctx, p.x, p.y, 0.43 * z * pl.s, t, pl.lean); } }); });
+    plotTiles.forEach((base,idx)=>{const [i,j]=plotTile(idx);items.push({d:i+j,f:()=>drawPlot(ctx,idx,i,j,z,t,now)});});
+    D.producers.forEach(p=>{const tile=producerTile(p),def={...p,tile};items.push({d:tile[0]+tile[1]+.1,f:()=>drawProducer(ctx,def,z,t,now)});});
+    buildings.forEach(b=>{const [i,j]=buildingTile(b),placed={...b,i,j};items.push({d:i+j+.1,f:()=>drawBuilding(ctx,placed,z,t)});});
+    palms.forEach((pl,idx)=>{const [i,j]=palmTile(pl,idx);if(insideIsland(i,j,s.level))items.push({d:i+j+.2,f:()=>{const p=Farm.toScreen(iso(i,j).x,iso(i,j).y);ctx.save();ctx.fillStyle='rgba(30,55,25,.18)';ctx.beginPath();ctx.ellipse(p.x,p.y+3*z,17*z*pl.s,6*z*pl.s,0,0,Math.PI*2);ctx.fill();ctx.restore();G.drawPalm(ctx,p.x,p.y,.43*z*pl.s,t,pl.lean);}});});
     if (G.Garden) G.state.islandDecorations.forEach((item, idx) => items.push({ d:item.i+item.j+0.25, f:()=>G.Garden.drawItem(ctx,item,idx,z,t) }));
     const depthOf = (o) => o.y / (TH / 2) + SHIFT * 2; // preserve depth sorting after island expansion
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
@@ -711,9 +727,9 @@
 
     // Keep coconut clusters readable even when a nearby villager or building
     // overlaps the palm's upper canopy during isometric depth sorting.
-    palms.forEach((pl) => {
-      if (!insideIsland(pl.i, pl.j, s.level)) return;
-      const base = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y);
+    palms.forEach((pl,idx) => {
+      const [pi,pj]=palmTile(pl,idx);if (!insideIsland(pi,pj,s.level)) return;
+      const base = Farm.toScreen(iso(pi,pj).x, iso(pi,pj).y);
       const scale = 0.43 * z * pl.s;
       const sway = Math.sin(t * 1.25 + base.x * 0.02) * 5;
       const cx = base.x + (pl.lean * 150 + sway) * scale;
@@ -780,7 +796,7 @@
     if (G.statVal('harvest') === 0 && s.level === 1) {
       const target = s.plots.findIndex((pl) => pl.owned && (!pl.crop || now >= pl.t));
       if (target >= 0) {
-        const [i, j] = plotTiles[target]; const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+        const [i, j] = plotTile(target); const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
         G.drawEmoji(ctx, '👇', p.x, p.y - 40 * z - Math.abs(Math.sin(t * 4)) * 14, 34);
       }
     }
@@ -947,7 +963,7 @@
 
   function drawProducer(ctx, def, z, t, now) {
     const st = G.state.producers[def.id];
-    const [i, j] = def.tile;
+    const [i, j] = producerTile(def);
     const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
     const unlocked = G.state.level >= def.level;
     if (def.id === 'dock') {
@@ -992,7 +1008,7 @@
   }
 
   function drawBuilding(ctx, b, z, t) {
-    const p = Farm.toScreen(iso(b.i, b.j).x, iso(b.i, b.j).y);
+    const [bi,bj]=buildingTile(b);const p = Farm.toScreen(iso(bi, bj).x, iso(bi, bj).y);
     const s = G.state;
 
     if (b.id === 'cafe') {
@@ -1376,7 +1392,7 @@
       }
     }
     // tall buildings: check click on body
-    const tall = [...D.producers.map((p) => ({ id: p.id, i: p.tile[0], j: p.tile[1], f: () => tapProducer(p) })), ...buildings.filter((b) => b.type === 'bld').map((b) => ({ id: b.id, i: b.i, j: b.j, f: () => tapBuilding(b) }))];
+    const tall = [...D.producers.map(p=>{const tile=producerTile(p);return{id:p.id,i:tile[0],j:tile[1],f:()=>tapProducer({...p,tile})};}),...buildings.filter(b=>b.type==='bld').map(b=>{const tile=buildingTile(b);return{id:b.id,i:tile[0],j:tile[1],f:()=>tapBuilding({...b,i:tile[0],j:tile[1]})};})];
     tall.sort((a, b) => b.i + b.j - (a.i + a.j));
     for (const o of tall) {
       const p = Farm.toScreen(iso(o.i, o.j).x, iso(o.i, o.j).y);
@@ -1447,7 +1463,7 @@
 
   function tapProducer(def) {
     const s = G.state, st = s.producers[def.id], now = G.now();
-    const p = Farm.toScreen(iso(def.tile[0], def.tile[1]).x, iso(def.tile[0], def.tile[1]).y);
+    const tile=producerTile(def);const p = Farm.toScreen(iso(tile[0], tile[1]).x, iso(tile[0], tile[1]).y);
     if (s.level < def.level) { G.sfx('error'); return G.ui.toast(`${def.name} unlocks at level ${def.level}`); }
     if (!st.owned) {
       const feedTxt = Object.keys(def.feed).length ? `Feed: ${Object.keys(def.feed).map((k) => def.feed[k] + ' ' + D.item(k).icon).join(' + ')}` : 'No feed needed';
@@ -1494,7 +1510,7 @@
 
   Farm.harvestAll = () => {
     const s=G.state,now=G.now();let harvested=0,totalXP=0;
-    s.plots.forEach((pl,idx)=>{if(!pl.owned||!pl.crop||now<pl.t)return;const crop=D.crop(pl.crop);if(!crop)return;const tile=plotTiles[idx];if(!tile)return;const p=Farm.toScreen(iso(tile[0],tile[1]).x,iso(tile[0],tile[1]).y);const amount=crop.yield+(s.farmUpgrades?s.farmUpgrades.compost:0);G.addItem(crop.id,amount);G.track('harvest',crop.id,amount);G.sfx('harvest');G.fx.burst(p.x,p.y-10,crop.icon,4,18);G.fx.float(p.x,p.y-30,'+'+amount+' '+crop.icon,'#fff');totalXP+=crop.xp;pl.crop=null;pl.watered=false;pl.t=0;harvested++;});
+    s.plots.forEach((pl,idx)=>{if(!pl.owned||!pl.crop||now<pl.t)return;const crop=D.crop(pl.crop);if(!crop)return;const tile=plotTile(idx);if(!tile)return;const p=Farm.toScreen(iso(tile[0],tile[1]).x,iso(tile[0],tile[1]).y);const amount=crop.yield+(s.farmUpgrades?s.farmUpgrades.compost:0);G.addItem(crop.id,amount);G.track('harvest',crop.id,amount);G.sfx('harvest');G.fx.burst(p.x,p.y-10,crop.icon,4,18);G.fx.float(p.x,p.y-30,'+'+amount+' '+crop.icon,'#fff');totalXP+=crop.xp;pl.crop=null;pl.watered=false;pl.t=0;harvested++;});
     if(!harvested)return G.ui.toast('Nothing is ready to harvest yet 🌱');
     G.addXP(totalXP);G.save();G.ui.refresh();G.ui.toast('Harvested '+harvested+' crop plot'+(harvested===1?'':'s')+'! 🌾');
   };
@@ -1502,7 +1518,7 @@
     const now = G.now(); let n = 0;
     G.state.plots.forEach((pl, idx) => {
       if (pl.owned && !pl.crop && G.state.coins >= D.crop(id).cost) {
-        const [i, j] = plotTiles[idx]; const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+        const [i, j] = plotTile(idx); const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
         plant(idx, id, p.x, p.y); n++;
       }
     });

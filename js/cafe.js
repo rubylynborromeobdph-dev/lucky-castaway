@@ -208,6 +208,14 @@
       G.drawEmoji(ctx,'🪴',x,L.wallY-10,32);
       G.drawEmoji(ctx,'🏮',x+25,L.wallY-42+Math.sin(t*2+x)*2,18);
     }
+    // open pergola beams, no solid roof or enclosing walls
+    ctx.strokeStyle='#80502d';ctx.lineWidth=12;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(18,L.wallY+8);ctx.lineTo(18,18);ctx.moveTo(L.W-18,L.wallY+8);ctx.lineTo(L.W-18,18);ctx.moveTo(18,18);ctx.lineTo(L.W-18,18);ctx.stroke();
+    ctx.strokeStyle='rgba(255,245,210,.8)';ctx.lineWidth=5;
+    for(let x=34;x<L.W-20;x+=42){ctx.beginPath();ctx.moveTo(x,18);ctx.lineTo(x+12,L.wallY-6);ctx.stroke();}
+    // palm fronds sway gently in the sea breeze
+    G.drawEmoji(ctx,'🌴',L.W*.16,L.wallY*.55,66,{rot:Math.sin(t*1.2)*0.035});
+    G.drawEmoji(ctx,'🌴',L.W*.84,L.wallY*.55,66,{flip:true,rot:-Math.sin(t*1.2+1)*0.035});
     // Stainless wash-up station and a cheerful self-service vending machine.
     // These sit against the back garden rail, clear of the cooking line.
     const sinkX=L.portrait?104:535, sinkY=L.portrait?128:112;
@@ -231,14 +239,6 @@
     ctx.fillStyle='#536c70';ctx.beginPath();ctx.arc(vmX+15,vmY+27,2,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fff';ctx.font='800 8px system-ui';ctx.textAlign='center';ctx.fillText('DRINKS',vmX,vmY+44);
     ctx.restore();
-    // open pergola beams, no solid roof or enclosing walls
-    ctx.strokeStyle='#80502d';ctx.lineWidth=12;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(18,L.wallY+8);ctx.lineTo(18,18);ctx.moveTo(L.W-18,L.wallY+8);ctx.lineTo(L.W-18,18);ctx.moveTo(18,18);ctx.lineTo(L.W-18,18);ctx.stroke();
-    ctx.strokeStyle='rgba(255,245,210,.8)';ctx.lineWidth=5;
-    for(let x=34;x<L.W-20;x+=42){ctx.beginPath();ctx.moveTo(x,18);ctx.lineTo(x+12,L.wallY-6);ctx.stroke();}
-    // palm fronds sway gently in the sea breeze
-    G.drawEmoji(ctx,'🌴',L.W*.16,L.wallY*.55,66,{rot:Math.sin(t*1.2)*0.035});
-    G.drawEmoji(ctx,'🌴',L.W*.84,L.wallY*.55,66,{flip:true,rot:-Math.sin(t*1.2+1)*0.035});
 
     // warm festoon lights and little moving pennants make the café feel lived in
     ctx.save();

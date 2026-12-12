@@ -3,7 +3,16 @@
   const G=window.G;
   G.SKINS=['#ffdbac','#f1c27d','#c68642','#8d5524'];
   G.HAIRS=['#2b1d14','#6b3e1e','#d4a54a','#b4441f'];
+  const villagerSheet = new Image();
+  villagerSheet.src = 'assets/villager-sprites.svg';
+  const villagerCells = { lola:[0,0], tomas:[128,0], mei:[256,0], chief:[0,190], kiko:[128,190], amara:[256,190] };
   G.drawPerson=function(ctx,x,y,s,o={}){
+    if(o.spriteId && villagerCells[o.spriteId] && villagerSheet.complete && villagerSheet.naturalWidth){
+      const [sx,sy]=villagerCells[o.spriteId], bob=o.walk>0?Math.abs(Math.sin((o.walk||0)*Math.PI*2))*2.2:Math.sin((o.t||0)*2.1+(o.seed||0))*0.8;
+      const w=66*s,h=96*s;
+      ctx.save();ctx.globalAlpha=.2;ctx.fillStyle='#243d2e';ctx.beginPath();ctx.ellipse(x,y+1.5*s,13*s,3.5*s,0,0,Math.PI*2);ctx.fill();ctx.restore();
+      ctx.save();ctx.translate(x,y-bob*s);ctx.drawImage(villagerSheet,sx,sy,128,190,-w/2,-h,w,h);ctx.restore();return;
+    }
     const facing='front'; // Keep every character front-facing; movement animation remains unchanged.
     const skin=o.skin||'#c68642',hair=o.hair||'#2b1d14',shirt=o.shirt||'#3b82f6',pants=o.pants||'#40516a';
     const t=o.t||0,phase=t+(o.seed||0),walk=o.walk||0,step=Math.sin(walk*Math.PI*2),stride=Math.max(0,Math.cos(walk*Math.PI*2));

@@ -904,18 +904,28 @@
         ctx.beginPath();ctx.moveTo(lx-3*z,ly+1*z);ctx.quadraticCurveTo(lx,ly-2*z,lx+3*z,ly-1*z);ctx.stroke();
       }
     });
-    // Hanging mangoes are visible even between harvest cycles, with a gentle sway.
-    const mangoes=[[-22,-72],[-5,-91],[17,-76],[29,-61]];
-    mangoes.forEach(([dx,dy],k)=>{
-      const bob=Math.sin(t*2.1+k*1.8)*1.5*z,x=p.x+dx*z+sway*.6,y=p.y+dy*z+bob;
-      if(fruitReady||k===0||k===2){
-        ctx.strokeStyle='#526b35';ctx.lineWidth=1*z;ctx.beginPath();ctx.moveTo(x,y-7*z);ctx.lineTo(x+1*z,y-2*z);ctx.stroke();
-        const fg=ctx.createLinearGradient(x-4*z,y-5*z,x+5*z,y+7*z);
-        fg.addColorStop(0,'#f7d66d');fg.addColorStop(.45,'#ef9d35');fg.addColorStop(1,'#c65b28');
-        ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(x,y+2*z,4.3*z,7*z,-.28,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='rgba(255,239,169,.7)';ctx.beginPath();ctx.ellipse(x-1.6*z,y,1*z,2.8*z,-.3,0,Math.PI*2);ctx.fill();
+    if(fruitIcon==='🥭'){
+      // Hanging mangoes are visible even between harvest cycles, with a gentle sway.
+      const mangoes=[[-22,-72],[-5,-91],[17,-76],[29,-61]];
+      mangoes.forEach(([dx,dy],k)=>{
+        const bob=Math.sin(t*2.1+k*1.8)*1.5*z,x=p.x+dx*z+sway*.6,y=p.y+dy*z+bob;
+        if(fruitReady||k===0||k===2){
+          ctx.strokeStyle='#526b35';ctx.lineWidth=1*z;ctx.beginPath();ctx.moveTo(x,y-7*z);ctx.lineTo(x+1*z,y-2*z);ctx.stroke();
+          const fg=ctx.createLinearGradient(x-4*z,y-5*z,x+5*z,y+7*z);
+          fg.addColorStop(0,'#f7d66d');fg.addColorStop(.45,'#ef9d35');fg.addColorStop(1,'#c65b28');
+          ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(x,y+2*z,4.3*z,7*z,-.28,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle='rgba(255,239,169,.7)';ctx.beginPath();ctx.ellipse(x-1.6*z,y,1*z,2.8*z,-.3,0,Math.PI*2);ctx.fill();
+        }
+      });
+    }else{
+      if(fruitReady) G.drawEmoji(ctx,fruitIcon,p.x+2*z+sway,p.y-75*z,13*z);
+      else for(let blossom=0;blossom<4;blossom++){
+        const bx=p.x+(-18+blossom*12)*z+sway,by=p.y+(-91+(blossom%2)*12)*z;
+        ctx.fillStyle='rgba(255,235,190,.85)';
+        for(let pet=0;pet<5;pet++){const a=pet*Math.PI*2/5;ctx.beginPath();ctx.arc(bx+Math.cos(a)*2.2*z,by+Math.sin(a)*2.2*z,1.5*z,0,Math.PI*2);ctx.fill();}
+        ctx.fillStyle='#e9b84d';ctx.beginPath();ctx.arc(bx,by,1*z,0,Math.PI*2);ctx.fill();
       }
-    });
+    }
     ctx.restore();return 112*z;
   }
 

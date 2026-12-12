@@ -1,12 +1,12 @@
 /* Lucky Castaway - service worker: lets the game load offline once it's been opened.
    Bump CACHE when you change files so players get the new version. */
-const CACHE = 'lucky-castaway-v84';
+const CACHE = 'lucky-castaway-v85';
 const FILES = [
   './', './index.html', './manifest.json', './css/style.css',
   './js/util.js', './js/audio.js', './js/data.js', './js/state.js', './js/person.js', './js/fx.js',
   './js/story.js', './js/world.js', './js/farm.js', './js/garden.js', './js/cafe.js', './js/aquarium.js', './js/ui.js', './js/main.js',
   './icons/icon-192.png', './icons/icon-512.png',
-  './assets/isometric-open-cafe.svg', './assets/isometric-garden-bed.svg',
+  './assets/isometric-open-cafe.svg', './assets/isometric-garden-bed.svg', './assets/villager-sprites.svg',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

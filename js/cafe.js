@@ -505,7 +505,7 @@
     c.tx=G.clamp(p.x,34,L.W-34);c.ty=G.clamp(p.y,L.chefY-20,L.chefY+116);
     return true;
   };
-  Cafe.pointerUp = () => { if(!Cafe.dragging)return false;Cafe.dragging=false;G.ui.toast('Chef moved! 👩‍🍳');return true; };
+  Cafe.pointerUp = (moved) => { if(!Cafe.dragging)return false;Cafe.dragging=false;if(moved)G.ui.toast('Chef moved! 👩‍🍳');return true; };
 
   Cafe.onTap = (sx, sy) => {
     const s = G.state, L = layout();

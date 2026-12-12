@@ -1141,12 +1141,22 @@
           for(let n=0;n<4;n++){const a=n*Math.PI/2+i*.3;ctx.fillStyle=['#d98da8','#f0c6a1','#e7a4c2','#f7d58b'][n];ctx.beginPath();ctx.arc(x+Math.cos(a)*6,y+Math.sin(a)*4,3.2,0,Math.PI*2);ctx.fill();}
           ctx.fillStyle='#4b8548';ctx.beginPath();ctx.ellipse(x,y+3,7,4,0,0,Math.PI*2);ctx.fill();
         });
-        // Tiny lantern posts cast warm pools over the waterline.
+        // Tiny lantern posts cast warm pools over the waterline, with a soft
+        // golden reflection that makes the cove feel inviting after sunset.
         [[-172,-55],[164,55]].forEach(([x,y],i)=>{
+          const flicker=.94+.06*Math.sin(t*3+i*1.8);
+          const glow=ctx.createRadialGradient(x,y-20,1,x,y-20,38);
+          glow.addColorStop(0,'rgba(255,211,139,'+(.28*flicker)+')');
+          glow.addColorStop(.34,'rgba(255,179,105,'+(.13*flicker)+')');
+          glow.addColorStop(1,'rgba(255,164,91,0)');
+          ctx.fillStyle=glow;ctx.fillRect(x-40,y-60,80,80);
           ctx.strokeStyle='#68472e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+10);ctx.lineTo(x,y-18);ctx.stroke();
-          ctx.fillStyle='rgba(255,193,112,.16)';ctx.beginPath();ctx.arc(x,y-20,17,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle='rgba(255,193,112,.2)';ctx.beginPath();ctx.arc(x,y-20,17,0,Math.PI*2);ctx.fill();
           ctx.fillStyle='#ffe3a1';G.rr(ctx,x-4,y-25,8,10,2);ctx.fill();
-          ctx.fillStyle='rgba(255,241,194,.8)';ctx.beginPath();ctx.arc(x,y-20,2,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle='rgba(255,241,194,.9)';ctx.beginPath();ctx.arc(x,y-20,2,0,Math.PI*2);ctx.fill();
+          ctx.globalAlpha=.2*flicker;ctx.strokeStyle='#ffe0a4';ctx.lineWidth=1.4;
+          for(let q=0;q<3;q++){ctx.beginPath();ctx.ellipse(x+Math.sin(t*.7+i+q)*2,y+30+q*5,7+q*3,1.4,0,0,Math.PI*2);ctx.stroke();}
+          ctx.globalAlpha=1;
         });
         // A short rectangular fishing deck rests on the eastern bank.
         ctx.fillStyle='rgba(25,39,34,.25)';ctx.fillRect(112,2,70,19);

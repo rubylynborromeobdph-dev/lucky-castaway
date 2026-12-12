@@ -32,10 +32,10 @@
   const occ = {}; // "i,j" -> object
   const key = (i, j) => i + ',' + j;
 
-  // A compact, contiguous six-by-ten field keeps all 60 beds in one clear farming district.
-  // The first 20 remain the original starter field; later expansion rings add beds around it.
+  // A proper six-by-ten rectangular garden district, arranged like a mobile
+  // isometric farming sim. Existing crop indices remain stable for old saves.
   const plotTiles = [];
-  for (let i = 8; i <= 11; i++) for (let j = 7; j <= 11; j++) plotTiles.push([i, j]);
+  for (let i = 7; i <= 12; i++) for (let j = 8; j <= 17; j++) plotTiles.push([i, j]);
   const plotSet = new Set(plotTiles.map(([i,j]) => key(i,j)));
   const outerBeds = [];
   for (let i = 7; i <= 12; i++) for (let j = 5; j <= 14; j++) {
@@ -45,15 +45,15 @@
   outerBeds.forEach(([i,j]) => plotTiles.push([i,j]));
   plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
+  const buildings = [
+    { type: 'bld', id: 'cafe', i: 5, j: 4 },
+    { type: 'bld', id: 'aqua', i: 16, j: 15 },
+  ];
   const structureZones = [
-    ...D.producers.map(p => ({i:p.tile[0],j:p.tile[1],r:2.25})),
-    {i:16,j:4,r:3.0}, {i:18,j:16,r:3.2},
+    ...D.producers.map(p => ({i:p.tile[0],j:p.tile[1],r:2.05})),
+    ...buildings.map(b => ({i:b.i,j:b.j,r:b.id==='cafe'?2.8:3.2})),
   ];
   const nearStructure = (i,j) => structureZones.some(o => Math.hypot(i-o.i,j-o.j) < o.r);
-  const buildings = [
-    { type: 'bld', id: 'cafe', i: 16, j: 4 },
-    { type: 'bld', id: 'aqua', i: 18, j: 16 },
-  ];
   const basePlotTiles = plotTiles.map(p=>p.slice());
   const layout=()=>{if(!G.state.islandLayout)G.state.islandLayout={plots:{},producers:{},buildings:{},palms:{}};return G.state.islandLayout;};
   const plotTile=idx=>layout().plots[idx]||basePlotTiles[idx];
@@ -602,9 +602,29 @@
       for(let n=1;n<pts.length-1;n++){const p=pts[n];for(let side of [-1,1]){ctx.fillStyle='rgba(116,111,87,.42)';ctx.beginPath();ctx.ellipse(p.x+side*10*z,p.y+((n%2)?5:-5)*z,3.2*z,1.9*z,.2,0,Math.PI*2);ctx.fill();}}
       ctx.restore();
     };
-    drawIslandPath([[16,4],[15,5.5],[14,7],[13,9],[14,11],[16,13],[18,16]],18);
-    drawIslandPath([[13,9],[11.5,8],[10,7],[8,6]],15);
-    drawIslandPath([[13,9],[11,11],[8.5,13],[5,15.5],[1,18]],15);
+    // Main avenue from the café plaza into the garden, then toward the lagoon.
+    drawIslandPath([[5,4],[6,5],[7,6],[8,7],[9,8],[10,9],[12,10],[14,12],[16,15]],22);
+    // A garden-side lane links the crop district to the animal and orchard areas.
+    drawIslandPath([[9,8],[7,9],[5,11],[4,13],[5,16],[5,18]],16);
+    // A coastal lane leads to the fishing dock and beach activity area.
+    drawIslandPath([[12,10],[13,12],[12,14],[10,16],[7,18],[4,18],[1,18]],16);
+
+    // Timber fence around the rectangular crop district, matching the clear
+    // farm-zone boundaries in the reference screenshots.
+    {
+      const corners=[[6.5,7.5],[12.5,7.5],[12.5,17.5],[6.5,17.5]].map(([i,j])=>Farm.toScreen(iso(i,j).x,iso(i,j).y));
+      ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.strokeStyle='rgba(58,39,25,.22)';ctx.lineWidth=5*z;ctx.beginPath();corners.forEach((p,n)=>n?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();
+      ctx.strokeStyle='#875a35';ctx.lineWidth=2.7*z;ctx.beginPath();corners.forEach((p,n)=>n?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();
+      for(let side=0;side<4;side++){
+        const a=corners[side],b=corners[(side+1)%4],len=Math.hypot(b.x-a.x,b.y-a.y),count=Math.max(2,Math.round(len/(34*z)));
+        for(let n=0;n<=count;n++){const u=n/count,x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u;
+          ctx.strokeStyle='#68452e';ctx.lineWidth=3.8*z;ctx.beginPath();ctx.moveTo(x,y-7*z);ctx.lineTo(x,y+4*z);ctx.stroke();
+          ctx.fillStyle='#c18a53';ctx.beginPath();ctx.ellipse(x,y-7*z,2.4*z,1.5*z,0,0,Math.PI*2);ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
 
     // plots (flat soil)
     plotTiles.forEach((base, idx) => { const [i,j]=plotTile(idx);
@@ -1045,7 +1065,7 @@
 
     if (b.id === 'cafe') {
       const built = s.cafe.built, unlocked = s.level >= D.areas.cafe.level;
-      const beachAnchor = Farm.toScreen(iso(14.5, 14.5).x, iso(14.5, 14.5).y);
+      const beachAnchor = Farm.toScreen(iso(13.5, 16.5).x, iso(13.5, 16.5).y);
       drawBeachFront(ctx,beachAnchor,z,t,built?1:.7);
       const H = drawGardenRestaurant(ctx,p,z,t,built?1:.58);
       G.drawEmoji(ctx,built?'🍹':'🚧',p.x,p.y-H-8*z+(built?Math.sin(t*3)*3*z:0),22*z);

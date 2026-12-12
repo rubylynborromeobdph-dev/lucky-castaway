@@ -4,6 +4,7 @@
   G.SKINS=['#ffdbac','#f1c27d','#c68642','#8d5524'];
   G.HAIRS=['#2b1d14','#6b3e1e','#d4a54a','#b4441f'];
   G.drawPerson=function(ctx,x,y,s,o={}){
+    const facing='front'; // Keep every character front-facing; movement animation remains unchanged.
     const skin=o.skin||'#c68642',hair=o.hair||'#2b1d14',shirt=o.shirt||'#3b82f6',pants=o.pants||'#40516a';
     const t=o.t||0,phase=t+(o.seed||0),walk=o.walk||0,step=Math.sin(walk*Math.PI*2),stride=Math.max(0,Math.cos(walk*Math.PI*2));
     const bob=walk>0?-Math.pow(Math.max(0,step),1.35)*3.1:Math.sin(phase*2.1)*1.25;
@@ -81,7 +82,7 @@
     };
     arm(-1);arm(1);
     // Head is intentionally oversized and individually shaped.
-    ctx.save();ctx.translate(0,-79);ctx.rotate(walk>0?-step*.018:Math.sin(phase*1.1)*.012);ctx.scale(head,head);if(o.facing==='side'){ctx.translate(4,0);ctx.scale(.76,1);}ctx.translate(0,79);
+    ctx.save();ctx.translate(0,-79);ctx.rotate(walk>0?-step*.018:Math.sin(phase*1.1)*.012);ctx.scale(head,head);if(facing==='side'){ctx.translate(4,0);ctx.scale(.76,1);}ctx.translate(0,79);
     const shape=o.faceShape||'soft';
     const hw=o.headWidth||1, hh=o.headHeight||1;
     ctx.save();ctx.translate(0,-81);ctx.scale(hw,hh);ctx.translate(0,81);
@@ -100,7 +101,7 @@
       ctx.moveTo(-19,-98);ctx.bezierCurveTo(-25,-92,-23,-73,-16,-64);ctx.bezierCurveTo(-8,-55,8,-55,16,-64);ctx.bezierCurveTo(23,-73,25,-92,19,-98);ctx.bezierCurveTo(9,-106,-9,-106,-19,-98);
     }
     ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(77,45,35,.48)';ctx.lineWidth=1.1;ctx.stroke();
-    ctx.fillStyle=skin;ctx.beginPath();if(o.facing==='side'){ctx.ellipse(19,-79,3.4,4.5,0,0,Math.PI*2);}else{ctx.ellipse(-20,-79,4,5,0,0,Math.PI*2);ctx.ellipse(20,-79,4,5,0,0,Math.PI*2);}ctx.fill();
+    ctx.fillStyle=skin;ctx.beginPath();if(facing==='side'){ctx.ellipse(19,-79,3.4,4.5,0,0,Math.PI*2);}else{ctx.ellipse(-20,-79,4,5,0,0,Math.PI*2);ctx.ellipse(20,-79,4,5,0,0,Math.PI*2);}ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.ellipse(-8,-91,5,8,-.3,0,Math.PI*2);ctx.fill();
     ctx.restore();
     // Natural hair system: a continuous scalp cap first, then connected locks and strand detail.
@@ -199,7 +200,7 @@
     if(o.hat){ctx.fillStyle=o.hatColor||'#d7aa65';ctx.beginPath();ctx.ellipse(0,-101,23,5,0,0,Math.PI*2);ctx.fill();G.rr(ctx,-13,-114,26,14,5);ctx.fill();ctx.fillStyle=o.hatBand||'#f8e7bd';ctx.fillRect(-12,-105,24,3);}
     if(o.chefHat){fillRound(-12,-102,24,9,3,'#fff');ctx.beginPath();ctx.arc(-7,-102,7,0,Math.PI*2);ctx.arc(7,-102,7,0,Math.PI*2);ctx.arc(0,-108,8,0,Math.PI*2);ctx.fill();}
     ctx.restore(); // end independently animated hair group
-    if(o.glasses){ctx.strokeStyle=o.glassesColor||'#344054';ctx.lineWidth=1.25;if(o.facing==='side'){ctx.beginPath();ctx.ellipse(7,-79,7.2,5.8,0,0,Math.PI*2);ctx.stroke();}else{G.rr(ctx,-14,-83,12,9,3);ctx.stroke();G.rr(ctx,2,-83,12,9,3);ctx.stroke();line(-2,-79,2,-79);}}
+    if(o.glasses){ctx.strokeStyle=o.glassesColor||'#344054';ctx.lineWidth=1.25;if(facing==='side'){ctx.beginPath();ctx.ellipse(7,-79,7.2,5.8,0,0,Math.PI*2);ctx.stroke();}else{G.rr(ctx,-14,-83,12,9,3);ctx.stroke();G.rr(ctx,2,-83,12,9,3);ctx.stroke();line(-2,-79,2,-79);}}
     // Truly different eye construction for every character, including lids and iris proportions.
     const style=o.eyeStyle||'soft', eyeY=style==='sleepy'?-78:-79;
     const blink=Math.pow(Math.max(0,Math.sin(phase*1.73+(o.seed||0)*2.1)),34);
@@ -235,7 +236,7 @@
     };
     // Direction-aware faces: a true side profile or back view while walking.
     if(true){
-      if(o.facing==='side'){
+      if(facing==='side'){
         // Three-quarter profile: retain a smaller far eye so the face reads as turned,
         // not as a single oversized eye. Keep features compact and avoid stray strokes.
         ctx.save();
@@ -283,9 +284,9 @@
         else{line(-12,-89,-5,-90);line(12,-89,5,-90);}
         ctx.fillStyle='rgba(244,114,182,.3)';ctx.beginPath();ctx.ellipse(-14,-70,4,2.4,0,0,Math.PI*2);ctx.ellipse(14,-70,4,2.4,0,0,Math.PI*2);ctx.fill();
       }
-      if(o.freckles){ctx.fillStyle='rgba(70,42,32,.75)';for(const side of (o.facing==='side'?[1]:[-1,1]))for(let j=0;j<4;j++){ctx.beginPath();ctx.arc(side*(10+(j%2)*2),-73+Math.floor(j/2)*3,.8,0,Math.PI*2);ctx.fill();}}
-      if(o.beard){ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(o.facing==='side'?5:-12,-67);ctx.quadraticCurveTo(o.facing==='side'?12:0,-53,o.facing==='side'?18:12,-67);ctx.lineTo(8,-60);ctx.quadraticCurveTo(0,-55,-8,-60);ctx.closePath();ctx.fill();}
-      if(o.facing!=='side'){
+      if(o.freckles){ctx.fillStyle='rgba(70,42,32,.75)';for(const side of (facing==='side'?[1]:[-1,1]))for(let j=0;j<4;j++){ctx.beginPath();ctx.arc(side*(10+(j%2)*2),-73+Math.floor(j/2)*3,.8,0,Math.PI*2);ctx.fill();}}
+      if(o.beard){ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(facing==='side'?5:-12,-67);ctx.quadraticCurveTo(facing==='side'?12:0,-53,facing==='side'?18:12,-67);ctx.lineTo(8,-60);ctx.quadraticCurveTo(0,-55,-8,-60);ctx.closePath();ctx.fill();}
+      if(facing!=='side'){
         ctx.fillStyle='#984d55';ctx.strokeStyle='#984d55';ctx.lineWidth=1.7;const mouth=o.mouthStyle;
         if(mouth==='grin'){ctx.beginPath();ctx.ellipse(0,-64,5.5,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff4e8';ctx.fillRect(-3.5,-67,7,1.7);}
         else if(mouth==='pout'){ctx.beginPath();ctx.ellipse(0,-64,2.8,3.5,0,0,Math.PI*2);ctx.fill();}
@@ -298,9 +299,9 @@
         else if(o.mood==='excited'||o.mood==='joy'||o.mood==='love'){ctx.beginPath();ctx.ellipse(0,-64,5,3.3,0,0,Math.PI*2);ctx.fill();}
         else{ctx.beginPath();ctx.moveTo(-4,-65);ctx.quadraticCurveTo(0,-60,4,-65);ctx.stroke();}
       }
-      if(o.mood==='love'&&o.facing!=='side'){ctx.fillStyle='#fb7185';ctx.font='7px sans-serif';ctx.fillText('♥',-17,-91);ctx.fillText('♥',11,-91);}
-      if(o.mood==='excited'&&o.facing!=='side'){ctx.strokeStyle='#fbbf24';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-21,-92);ctx.lineTo(-25,-97);ctx.moveTo(21,-92);ctx.lineTo(25,-97);ctx.stroke();}
-      if(o.earrings){ctx.fillStyle=o.earrings;ctx.beginPath();ctx.arc(o.facing==='side'?20:-20,-72,2.2,0,Math.PI*2);ctx.fill();}
+      if(o.mood==='love'&&facing!=='side'){ctx.fillStyle='#fb7185';ctx.font='7px sans-serif';ctx.fillText('♥',-17,-91);ctx.fillText('♥',11,-91);}
+      if(o.mood==='excited'&&facing!=='side'){ctx.strokeStyle='#fbbf24';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-21,-92);ctx.lineTo(-25,-97);ctx.moveTo(21,-92);ctx.lineTo(25,-97);ctx.stroke();}
+      if(o.earrings){ctx.fillStyle=o.earrings;ctx.beginPath();ctx.arc(facing==='side'?20:-20,-72,2.2,0,Math.PI*2);ctx.fill();}
     }
     ctx.restore();ctx.restore();
   };

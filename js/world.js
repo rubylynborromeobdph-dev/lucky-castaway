@@ -97,7 +97,7 @@
       const wx=((i-4)-(j-4))*32,wy=((i-4)+(j-4))*16,p=F.toScreen(wx,wy);
       if(p.x < -40||p.x>w+40||p.y < -55||p.y>h+45)return;
       const flicker=.92+.08*Math.sin(t*3.1+index*1.7),r=Math.max(17,48*z);
-      ctx.save();ctx.globalCompositeOperation='screen';glow(ctx,p.x,p.y-16*z,r,.34*flicker);ctx.restore();
+      ctx.save();ctx.globalCompositeOperation='screen';glow(ctx,p.x,p.y-16*z,r,.58*flicker);ctx.restore();
       ctx.save();ctx.globalAlpha=.95;ctx.strokeStyle='#493522';ctx.lineWidth=Math.max(1.4,2.4*z);
       ctx.beginPath();ctx.moveTo(p.x,p.y+5*z);ctx.lineTo(p.x,p.y-21*z);ctx.stroke();
       ctx.fillStyle='#5d442d';ctx.fillRect(p.x-5*z,p.y-25*z,10*z,3*z);
@@ -159,10 +159,10 @@
     }
     if (world.weather === 'cloudy' || world.weather === 'rain' || world.weather === 'storm') {
       const cloudAlpha = world.weather === 'cloudy' ? .13 : world.weather === 'rain' ? .19 : .26;
-      const cloud = ctx.createLinearGradient(0, 0, 0, h * .34);
+      const cloud = ctx.createLinearGradient(0, 0, 0, h * .58);
       cloud.addColorStop(0, 'rgba(47,67,83,' + cloudAlpha + ')');
       cloud.addColorStop(1, 'rgba(47,67,83,0)');
-      ctx.fillStyle = cloud; ctx.fillRect(0, 0, w, h * .34);
+      ctx.fillStyle = cloud; ctx.fillRect(0, 0, w, h * .58);
       for (let i = 0; i < 4; i++) {
         const x = ((i * (w / 3) + world.elapsed * (world.weather === 'storm' ? 8 : 3)) % (w + 180)) - 90;
         const y = h * (.08 + (i % 3) * .055);

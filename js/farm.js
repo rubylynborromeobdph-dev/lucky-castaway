@@ -1403,7 +1403,7 @@
     for (const o of tall) {
       const p = Farm.toScreen(iso(o.i, o.j).x, iso(o.i, o.j).y);
       const isFruitTree = D.prod(o.id) && D.prod(o.id).type === 'fruitTree';
-      const hitWidth = isFruitTree ? 48 : o.id === 'dock' ? 118 : 42, hitTop = isFruitTree ? 104 : o.id === 'dock' ? 116 : 76;
+      const hitWidth = isFruitTree ? 48 : o.id === 'dock' ? 178 : 42, hitTop = isFruitTree ? 104 : o.id === 'dock' ? 154 : 76;
       if (Math.abs(sx - p.x) < hitWidth * z && sy < p.y + 24 * z && sy > p.y - hitTop * z) { return o.f(); }
     }
     // tiles

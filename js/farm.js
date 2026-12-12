@@ -181,12 +181,14 @@
   Farm.worldTile = (wx,wy) => { const i=(wy/(TH/2)+wx/(TW/2))/2+SHIFT,j=(wy/(TH/2)-wx/(TW/2))/2+SHIFT;return {i:Math.round(i),j:Math.round(j)}; };
   Farm.editor={drag:null,preview:null};
   const editorTile=o=>o.kind==='plot'?plotTile(o.idx):o.kind==='producer'?producerTile(D.prod(o.id)):o.kind==='building'?buildingTile(buildings.find(b=>b.id===o.id)):palmTile(palms[o.idx],o.idx);
-  Farm.editorDown=(sx,sy)=>{const w=Farm.toWorld(sx,sy),tile=Farm.worldTile(w.x,w.y),all=[];plotTiles.forEach((p,idx)=>all.push({kind:'plot',idx}));D.producers.forEach(p=>all.push({kind:'producer',id:p.id}));buildings.forEach(b=>all.push({kind:'building',id:b.id}));palms.forEach((p,idx)=>all.push({kind:'palm',idx}));let best=null,dist=99;all.forEach(o=>{const [i,j]=editorTile(o),d=Math.hypot(tile.i-i,tile.j-j);if(d<dist){dist=d;best=o;}});if(dist>1.35)return false;Farm.editor.drag={...best,from:editorTile(best)};Farm.editor.preview=tile;return true;};
+  Farm.editorDown=(sx,sy)=>{const tileWorld=Farm.toWorld(sx,sy),tile=Farm.worldTile(tileWorld.x,tileWorld.y),all=[];plotTiles.forEach((p,idx)=>all.push({kind:'plot',idx}));D.producers.forEach(p=>all.push({kind:'producer',id:p.id}));buildings.forEach(b=>all.push({kind:'building',id:b.id}));palms.forEach((p,idx)=>all.push({kind:'palm',idx}));let best=null,score=Infinity;all.forEach(o=>{const [i,j]=editorTile(o),q=Farm.toScreen(iso(i,j).x,iso(i,j).y),isTall=o.kind==='producer'||o.kind==='building'||o.kind==='palm';const dx=(sx-q.x)/(Farm.cam.zoom*(isTall?1.7:1)),dy=(sy-q.y)/(Farm.cam.zoom*(isTall?2.8:1));const d=Math.hypot(dx,dy);if(d<score){score=d;best=o;}});if(score>(best&&best.kind==='plot'?30:72))return false;Farm.editor.drag={...best,from:editorTile(best)};Farm.editor.preview=tile;return true;};
   Farm.editorMove=(sx,sy)=>{if(!Farm.editor.drag)return;const w=Farm.toWorld(sx,sy);Farm.editor.preview=Farm.worldTile(w.x,w.y);};
   Farm.editorUp=(sx,sy,moved)=>{const o=Farm.editor.drag;if(!o)return;Farm.editor.drag=null;if(!moved){Farm.editor.preview=null;return;}const w=Farm.toWorld(sx,sy),to=Farm.worldTile(w.x,w.y);if(to.i<0||to.j<0||to.i>=N||to.j>=N||!insideIsland(to.i,to.j,currentLevel())||kind[to.i][to.j]==='water'){Farm.editor.preview=null;G.ui.toast('Choose a clear spot on the island, not the water.');return;}const occupied=[];plotTiles.forEach((p,n)=>{if(o.kind!=='plot'||n!==o.idx)occupied.push(plotTile(n));});D.producers.forEach(p=>{if(o.kind!=='producer'||p.id!==o.id)occupied.push(producerTile(p));});buildings.forEach(b=>{if(o.kind!=='building'||b.id!==o.id)occupied.push(buildingTile(b));});palms.forEach((p,n)=>{if(o.kind!=='palm'||n!==o.idx)occupied.push(palmTile(p,n));});if(occupied.some(([i,j])=>i===to.i&&j===to.j)||G.state.islandDecorations.some(d=>d.i===to.i&&d.j===to.j)){Farm.editor.preview=null;G.ui.toast('That tile is occupied. Choose another spot.');return;}const L=layout();if(o.kind==='plot')L.plots[o.idx]=[to.i,to.j];else if(o.kind==='producer')L.producers[o.id]=[to.i,to.j];else if(o.kind==='building')L.buildings[o.id]=[to.i,to.j];else L.palms[o.idx]=[to.i,to.j];rebuildOcc();Farm.editor.preview=null;G.save();G.ui.refresh();G.sfx('tap');G.ui.toast('Moved and saved! ✨');};
   Farm.editorDraw=(ctx,z)=>{const p=Farm.editor.preview;if(!p)return;const q=Farm.toScreen(iso(p.i,p.j).x,iso(p.i,p.j).y);ctx.save();ctx.strokeStyle='#fff2a8';ctx.lineWidth=2.5;ctx.fillStyle='rgba(255,235,150,.18)';ctx.beginPath();ctx.ellipse(q.x,q.y,27*z,16*z,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();};
   Farm.canPlaceDecoration = (i,j,ignoreIndex) => {
-    if(i<0||j<0||i>=N||j>=N||!insideIsland(i,j,currentLevel())||kind[i][j]==='water'||nearStructure(i,j)||plotSet.has(key(i,j)))return false;
+    const occupiedPlot=plotTiles.some((p,n)=>{const q=plotTile(n);return q[0]===i&&q[1]===j;});
+    const occupiedStructure=D.producers.some(p=>{const q=producerTile(p);return q[0]===i&&q[1]===j;})||buildings.some(b=>{const q=buildingTile(b);return q[0]===i&&q[1]===j;});
+    if(i<0||j<0||i>=N||j>=N||!insideIsland(i,j,currentLevel())||kind[i][j]==='water'||occupiedStructure||occupiedPlot)return false;
     if(!walkable.some(([x,y])=>x===i&&y===j))return false;
     return !G.state.islandDecorations.some((d,n)=>n!==ignoreIndex&&d.i===i&&d.j===j);
   };
@@ -263,6 +265,7 @@
   }
 
   Farm.draw = (ctx, w, h) => {
+    rebuildOcc();
     const s = G.state, z = Farm.cam.zoom, t = Farm.t, now = G.now();
     // ocean
     const g = ctx.createLinearGradient(0, 0, 0, h);

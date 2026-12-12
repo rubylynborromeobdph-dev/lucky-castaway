@@ -313,6 +313,58 @@
       ctx.restore();
     }
 
+    // Coordinated schools of tropical fish drift through the open water.
+    // Their spacing, tail beats and body roll vary gently so they feel alive.
+    for (let school = 0; school < (G.lowPower ? 2 : 3); school++) {
+      const direction = school % 2 ? -1 : 1;
+      const speed = 10 + school * 3.5;
+      const travel = (t * speed * direction + school * (w * .43) + w * 2) % (w + 150);
+      const sx = direction > 0 ? travel - 75 : w - travel + 75;
+      const sy = h * (.28 + school * .105) + Math.sin(t * .62 + school * 2.4) * 12;
+      for (let fish = 0; fish < 5; fish++) {
+        const lag = fish * 12;
+        const fx = sx - direction * lag;
+        const fy = sy + Math.sin(t * 1.8 + fish * 1.25 + school) * (3 + fish * .35);
+        const beat = Math.sin(t * 8 + fish * 1.7 + school);
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.scale(direction, 1);
+        ctx.globalAlpha = .34 + .08 * Math.sin(t * 1.4 + fish);
+        const body = ctx.createLinearGradient(0, -4, 0, 4);
+        body.addColorStop(0, school === 1 ? '#b8eee2' : '#f8df9d');
+        body.addColorStop(.55, school === 1 ? '#4eabb0' : '#e89b62');
+        body.addColorStop(1, '#286d82');
+        ctx.fillStyle = body;
+        ctx.beginPath(); ctx.ellipse(0, 0, 7.2, 3.1, Math.sin(t + fish) * .05, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = school === 1 ? '#d8f8e9' : '#ffe7b5';
+        ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(-10, -3.2 - beat * 1.3); ctx.lineTo(-10, 3.2 + beat * 1.3); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-1, -2); ctx.lineTo(2, -5 - beat); ctx.lineTo(4, -2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.7)';
+        ctx.beginPath(); ctx.arc(4.1, -.7, .65, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+    // Two broad rays glide beneath the surface with slow, wing-like fin motion.
+    for (let ray = 0; ray < (G.lowPower ? 1 : 2); ray++) {
+      const rx = ((t * (7 + ray * 2) + ray * (w * .62) + w) % (w + 180)) - 90;
+      const ry = h * (.43 + ray * .11) + Math.sin(t * .5 + ray * 2) * 15;
+      const flap = Math.sin(t * 2.1 + ray) * 3;
+      ctx.save(); ctx.translate(rx, ry); ctx.globalAlpha = .13;
+      ctx.fillStyle = '#164e63';
+      ctx.beginPath(); ctx.moveTo(-13, 0);
+      ctx.quadraticCurveTo(-29, -13 - flap, -43, -10 - flap);
+      ctx.quadraticCurveTo(-35, 1, -15, 4);
+      ctx.quadraticCurveTo(-4, 8, 0, 4);
+      ctx.quadraticCurveTo(15, 8, 31, 1 + flap);
+      ctx.quadraticCurveTo(42, -7 + flap, 43, -10 + flap);
+      ctx.quadraticCurveTo(25, -13 + flap, 12, 0);
+      ctx.quadraticCurveTo(2, 6, -13, 0);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(218,248,244,.5)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, 4); ctx.quadraticCurveTo(1, 13, 5, 18); ctx.stroke();
+      ctx.restore();
+    }
+
     // Fine moving caustics and soft reflected light give the open sea a more
     // layered, glassy surface without turning the water into noisy decoration.
     ctx.save();
@@ -678,10 +730,8 @@
 
     if (G.Garden) G.Garden.drawOverlay(ctx,z);
 
-    // A closer outrigger passes across the open foreground water, fully visible
-    // in front of the shoreline instead of disappearing behind the island.
-    const nearBoatX=((t*21+120)%(w+190))-95;
-    drawPassingVessel(nearBoatX,h*.77,.64,'launch',4.4);
+    // All vessels stay in the ocean background layer. Never draw a boat
+    // over the island foreground: this keeps it offshore at every zoom level.
     // speech bubbles
     Farm.bubbles.forEach((b) => {
       const p = Farm.toScreen(b.who.x, b.who.y);

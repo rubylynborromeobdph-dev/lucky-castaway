@@ -882,6 +882,13 @@
       ctx.strokeStyle = 'rgba(104,66,37,.38)'; ctx.lineWidth = Math.max(.7, z);
       for (let furrow = -1; furrow <= 1; furrow++) { ctx.beginPath(); ctx.moveTo(p.x - 11 * z, p.y + furrow * 3 * z); ctx.quadraticCurveTo(p.x, p.y + (furrow * 3 - 2) * z, p.x + 11 * z, p.y + furrow * 3 * z); ctx.stroke(); }
     }
+    // A narrow warm rim-light and tiny corner pegs lift each bed from the grass.
+    ctx.save();
+    ctx.strokeStyle='rgba(255,225,176,.58)';ctx.lineWidth=Math.max(.7,.9*z);
+    ctx.beginPath();ctx.moveTo(p.x-22*z,p.y-5*z);ctx.lineTo(p.x,p.y-16*z);ctx.lineTo(p.x+22*z,p.y-5*z);ctx.stroke();
+    ctx.fillStyle='rgba(72,45,27,.5)';
+    for(const peg of [[-20,-5],[0,-15],[20,-5]]){ctx.beginPath();ctx.arc(p.x+peg[0]*z,p.y+peg[1]*z,1.15*z,0,Math.PI*2);ctx.fill();}
+    ctx.restore();
     ctx.restore();
     if (!plot.crop) {
       // A small, high-contrast plus marker identifies a vacant bed without
@@ -917,10 +924,14 @@
         const leafScale=size*(k===3?.78:1);
         ctx.fillStyle=palette[k%2];
         ctx.beginPath();ctx.ellipse(x-3*z*leafScale+sway,y-6*z*leafScale,3.2*z*leafScale,7.5*z*leafScale,-.5,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(222,247,183,.22)';
+        ctx.beginPath();ctx.ellipse(x-4.1*z*leafScale+sway,y-8*z*leafScale,1.05*z*leafScale,3.5*z*leafScale,-.5,0,Math.PI*2);ctx.fill();
         ctx.beginPath();ctx.ellipse(x+3*z*leafScale+sway,y-6*z*leafScale,3.2*z*leafScale,7.5*z*leafScale,.5,0,Math.PI*2);ctx.fill();
         ctx.strokeStyle='rgba(223,247,190,.35)';ctx.lineWidth=Math.max(.65,z*.65);
         ctx.beginPath();ctx.moveTo(x+sway,y-1*z*leafScale);ctx.lineTo(x+sway,y-10*z*leafScale);ctx.stroke();
       });
+      // A soft damp planting collar grounds each seedling in its bed.
+      ctx.fillStyle='rgba(53,36,23,.16)';ctx.beginPath();ctx.ellipse(p.x,p.y+4*z,9*z*size,2.7*z*size,0,0,Math.PI*2);ctx.fill();
       // Distinct leaf silhouettes keep the newest crops from reading as identical sprouts.
       if(plot.crop==='watermelon'){
         ctx.strokeStyle='#4d8b43';ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(p.x-15*z,p.y+3*z);ctx.bezierCurveTo(p.x-8*z,p.y-8*z,p.x+8*z,p.y+4*z,p.x+16*z,p.y-8*z);ctx.stroke();

@@ -10,7 +10,12 @@
     const bob=walk>0?-Math.pow(Math.max(0,step),1.35)*3.1:Math.sin(phase*2.1)*1.25;
     const kind=o.build||'classic',head=o.chibiScale||(kind==='kid'?1.48:kind==='elder'?1.4:1.45);
     const sway=Math.sin(phase*1.55),breath=1+Math.sin(phase*1.8)*.018,idleSway=walk>0?step*.095:Math.sin(phase*1.35)*.045;
-    ctx.save();ctx.translate(x,y+bob);ctx.scale(s*(o.look||1),s);if(o.rot)ctx.rotate(o.rot);
+    ctx.save();
+    if(!o.noShadow){
+      ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#263d2d';
+      ctx.beginPath();ctx.ellipse(x,y+1.5*Math.max(.5,s),13*Math.max(.5,s),3.8*Math.max(.5,s),0,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
+    ctx.translate(x,y+bob);ctx.scale(s*(o.look||1),s);if(o.rot)ctx.rotate(o.rot);
     ctx.lineCap='round';ctx.lineJoin='round';
     const line=(a,b,c,d)=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();};
     const fillRound=(x,y,w,h,r,color)=>{ctx.fillStyle=color;G.rr(ctx,x,y,w,h,r);ctx.fill();};

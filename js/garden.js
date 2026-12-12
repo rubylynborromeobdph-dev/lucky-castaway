@@ -9,8 +9,8 @@
       if(this.placingId)a.push({icon:'✖️',label:'Cancel Placement',f:()=>this.cancelPlace()});
       return a;
     },
-    toggle(){this.editing=!this.editing;this.drag=null;this.preview=null;G.ui.refresh();G.save();G.ui.toast(this.editing?'Edit mode: drag decorations to move them.':'Island layout saved!');},
-    beginPlace(id){this.editing=true;this.placingId=id;this.drag=null;this.preview=null;G.ui.close();G.ui.refresh();G.ui.toast('Drag onto an open patch of land to place your '+(D.islandDecor.find(x=>x.id===id)||{}).name+'.');},
+    toggle(){this.editing=!this.editing;this.drag=null;this.preview=null;G.ui.refresh();G.save();G.ui.toast(this.editing?'Edit mode: press and hold a decoration, then drag it.':'Island layout saved!');},
+    beginPlace(id){this.editing=true;this.placingId=id;this.drag=null;this.preview=null;G.ui.close();G.ui.refresh();G.ui.toast('Press and hold, then drag onto open land to place your '+(D.islandDecor.find(x=>x.id===id)||{}).name+'.');},
     cancelPlace(){this.placingId=null;this.drag=null;this.preview=null;G.ui.refresh();G.save();},
     tileAt(sx,sy){const w=G.Farm.toWorld(sx,sy);return G.Farm.worldTile(w.x,w.y);},
     pointerDown(sx,sy){
@@ -106,7 +106,7 @@
         ctx.save();ctx.globalAlpha=.8;ctx.strokeStyle=ok?'#dcfce7':'#fecaca';ctx.fillStyle=ok?'rgba(74,222,128,.15)':'rgba(248,113,113,.16)';ctx.lineWidth=2;
         ctx.beginPath();ctx.ellipse(p.x,p.y,18*z,10*z,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
       }
-      G.outlinedText(ctx,this.placingId?'Drag to place decoration':'EDIT MODE · Drag items to move',G.main.w/2,118,13,'#fff');
+      G.outlinedText(ctx,this.placingId?'Drag to place decoration':'EDIT MODE · Hold + drag decorations',G.main.w/2,118,13,'#fff');
     }
   };
 })();

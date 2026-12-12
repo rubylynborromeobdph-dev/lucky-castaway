@@ -485,7 +485,22 @@
         ctx.fillStyle='#f8e8c6';ctx.beginPath();ctx.moveTo(2,-29);ctx.lineTo(19,-7);ctx.lineTo(2,-7);ctx.closePath();ctx.fill();
         ctx.fillStyle='#d36d45';ctx.fillRect(-5,-9,10,5);
       }
-      ctx.strokeStyle='rgba(238,255,250,.5)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-52,12);ctx.quadraticCurveTo(-30,17,-10,13);ctx.moveTo(26,13);ctx.quadraticCurveTo(48,17,62,11);ctx.stroke();
+      // A tapered, broken wake and a pair of trailing foam ribbons give the hull
+      // a sense of weight and forward motion.
+      ctx.strokeStyle='rgba(238,255,250,.58)';ctx.lineWidth=1.7;ctx.beginPath();
+      ctx.moveTo(-54,11);ctx.quadraticCurveTo(-34,18,-10,14);ctx.moveTo(27,14);ctx.quadraticCurveTo(50,18,67,10);ctx.stroke();
+      ctx.strokeStyle='rgba(220,250,245,.24)';ctx.lineWidth=2.4;
+      for(let wake=0;wake<3;wake++){const spread=wake*7,fade=.42-wake*.09;ctx.globalAlpha=fade;ctx.beginPath();ctx.moveTo(-50-spread,15+spread*.3);ctx.quadraticCurveTo(-26-spread,22+spread*.35,2-spread,17+spread*.3);ctx.stroke();}
+      ctx.globalAlpha=.94;
+      if(kind==='ferry'){
+        // Tiny passenger silhouettes behind the windows.
+        for(let q=0;q<3;q++){ctx.fillStyle='#b77c59';ctx.beginPath();ctx.arc(-7+q*8,-14,1.8,0,Math.PI*2);ctx.fill();}
+        ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(-8,-16,2,3);ctx.fillRect(8,-16,2,3);
+      }else{
+        // A little net bundle and bow rope make the launch feel like a working boat.
+        ctx.strokeStyle='#e5c18d';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-25,-2);ctx.lineTo(-17,-8);ctx.lineTo(-8,-2);ctx.stroke();
+        ctx.fillStyle='#e7c18b';ctx.beginPath();ctx.arc(26,-2,2,0,Math.PI*2);ctx.fill();
+      }
       ctx.restore();
     };
     const ferryX=((t*10+240)%(w+220))-110;
@@ -1093,14 +1108,32 @@
           }
           ctx.restore();
         });
-        // Lily pads grouped near one quiet cove.
-        [[-92,17,13],[-67,29,9],[ -108,38,8]].forEach(([x,y,r],i)=>{
-          ctx.fillStyle=i===0?'#4b8a4c':'#5a9852';ctx.beginPath();
-          ctx.ellipse(x,y,r,r*.52,-.18+i*.12,0,Math.PI*2);ctx.fill();
-          ctx.strokeStyle='rgba(218,240,190,.48)';ctx.lineWidth=1;
-          ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+r*.7,y-r*.3);ctx.stroke();
+        // Layered aquatic garden: clustered lily pads, lotus blooms and submerged
+        // grasses create a natural focal point instead of a few isolated circles.
+        const pads=[[-92,17,15],[-67,29,10],[-108,38,9],[-42,47,8],[18,66,11],[43,76,8],[78,48,10],[-12,-72,8],[84,-54,9]];
+        pads.forEach(([x,y,r],i)=>{
+          const drift=Math.sin(t*.55+i*1.7)*1.1;
+          ctx.fillStyle='rgba(12,55,54,.2)';ctx.beginPath();ctx.ellipse(x+1,y+3+drift,r*1.2,r*.64,-.16,0,Math.PI*2);ctx.fill();
+          const leaf=ctx.createLinearGradient(x-r,y-r,x+r,y+r);
+          leaf.addColorStop(0,i%3===0?'#8dbb68':'#76ad5e');leaf.addColorStop(.55,'#4d8d4d');leaf.addColorStop(1,'#286b43');
+          ctx.fillStyle=leaf;ctx.beginPath();ctx.ellipse(x,y+drift,r,r*.54,-.18+i*.12,.16,Math.PI*2-.16);ctx.lineTo(x,y+drift);ctx.closePath();ctx.fill();
+          ctx.strokeStyle='rgba(220,244,190,.56)';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x,y+drift);ctx.lineTo(x+r*.68,y-r*.25+drift);ctx.stroke();
+          ctx.strokeStyle='rgba(18,83,55,.28)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(x,y+drift);ctx.lineTo(x-r*.55,y+r*.18+drift);ctx.stroke();
         });
-        ctx.fillStyle='#f0b5ca';ctx.beginPath();ctx.arc(-92,17,3,0,Math.PI*2);ctx.fill();
+        // Lotus blooms are built from individual petals with warm centres.
+        [[-92,17,0],[-43,47,1],[43,76,2],[84,-54,3]].forEach(([x,y,k])=>{
+          const sway=Math.sin(t*.8+k)*.8;
+          ctx.save();ctx.translate(x,y-2+sway);
+          for(let petal=0;petal<7;petal++){const a=petal*Math.PI*2/7;ctx.fillStyle=['#f6c4d4','#f3a9c3','#ffe0d0'][petal%3];ctx.beginPath();ctx.ellipse(Math.cos(a)*4,Math.sin(a)*2.5,3.5,2.2,a,0,Math.PI*2);ctx.fill();}
+          ctx.fillStyle='#e8b75c';ctx.beginPath();ctx.arc(0,0,2,0,Math.PI*2);ctx.fill();ctx.restore();
+        });
+        // Submerged ribbon grass and pale stones show through the clear shallows.
+        ctx.save();ctx.globalAlpha=.46;
+        [[-145,4],[-128,55],[-22,91],[106,66],[126,-24]].forEach(([x,y],i)=>{
+          for(let blade=0;blade<5;blade++){const sway=Math.sin(t*.7+i+blade)*2.2;ctx.strokeStyle=blade%2?'#7dbb91':'#a5d1a0';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+blade*2,y);ctx.quadraticCurveTo(x-5+sway+blade*2,y-8,x-8+sway+blade*2,y-17-(blade%3)*3);ctx.stroke();}
+        });
+        [[-133,-8,4],[-119,63,5],[-26,88,3],[104,68,4],[130,-30,5]].forEach(([x,y,r],i)=>{ctx.fillStyle=i%2?'rgba(205,220,195,.5)':'rgba(233,221,190,.55)';ctx.beginPath();ctx.ellipse(x,y,r*1.5,r,.2*i,0,Math.PI*2);ctx.fill();});
+        ctx.restore();
         // Romantic moonlit cove: flowering banks, paired lanterns and a small
         // timber fishing nook that gives the lagoon its own second fishing spot.
         [[-156,-72],[145,-72],[-144,73],[116,91]].forEach(([x,y],i)=>{
@@ -1329,6 +1362,8 @@
     ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.moveTo(10,-7+peck);ctx.lineTo(15,-5+peck);ctx.lineTo(10,-3+peck);ctx.closePath();ctx.fill();
     ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(7,-9+peck,1,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#d97706';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-3,6);ctx.lineTo(-3,10+step*.35);ctx.lineTo(-6,11+step*.35-scratch*2);ctx.moveTo(3,6);ctx.lineTo(3,10-step*.35);ctx.lineTo(6,11-step*.35);ctx.stroke();
+    // A quick scratch scatters tiny flecks of dry earth; pecking remains subtle.
+    if(scratch>.58){ctx.fillStyle='rgba(145,111,63,.55)';for(let fleck=0;fleck<3;fleck++){const a=t*7+seed+fleck*2.1;ctx.beginPath();ctx.arc(-5+Math.cos(a)*7,8+Math.sin(a)*3, .65,0,Math.PI*2);ctx.fill();}}
     ctx.restore();
   }
   function drawCow(ctx,x,y,z,t){
@@ -1357,6 +1392,8 @@
     ctx.fillStyle='#a76d68';ctx.beginPath();ctx.arc(12,-5, .7,0,Math.PI*2);ctx.arc(16,-5,.7,0,Math.PI*2);ctx.fill();
     ctx.restore();
     ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-16,-2);ctx.quadraticCurveTo(-23+tail*.25,-8,-19+tail,-12+tail*.35);ctx.stroke();
+    // Soft pasture blades and a few seed heads around the hooves.
+    for(let blade=0;blade<7;blade++){const gx=-19+blade*6,lean=Math.sin(t*.8+blade*1.9)*1.5;ctx.strokeStyle=blade%2?'rgba(91,143,67,.82)':'rgba(142,174,91,.82)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(gx,13);ctx.quadraticCurveTo(gx+lean,8,gx+lean*1.8,5-(blade%3));ctx.stroke();}
     ctx.restore();
   }
 

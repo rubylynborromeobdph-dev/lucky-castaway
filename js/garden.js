@@ -9,7 +9,7 @@
       if(this.placingId)a.push({icon:'✖️',label:'Cancel Placement',f:()=>this.cancelPlace()});
       return a;
     },
-    toggle(){this.editing=!this.editing;this.drag=null;this.preview=null;G.ui.refresh();G.save();G.ui.toast(this.editing?'Edit mode: press and hold a decoration, then drag it.':'Island layout saved!');},
+    toggle(){this.editing=!this.editing;this.drag=null;this.preview=null;G.ui.refresh();G.save();G.ui.toast(this.editing?'Hold and drag a decoration. Outside Edit Mode, drag the island to move the view.':'Island layout saved!');},
     beginPlace(id){this.editing=true;this.placingId=id;this.drag=null;this.preview=null;G.ui.close();G.ui.refresh();G.ui.toast('Press and hold, then drag onto open land to place your '+(D.islandDecor.find(x=>x.id===id)||{}).name+'.');},
     cancelPlace(){this.placingId=null;this.drag=null;this.preview=null;G.ui.refresh();G.save();},
     tileAt(sx,sy){const w=G.Farm.toWorld(sx,sy);return G.Farm.worldTile(w.x,w.y);},
